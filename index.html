@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Typer: Galaxy Defender</title>
+    <!-- Tailwind CSS for modern utility styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load clean, high-legibility system fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for visual control icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js for browser-synthesized audio effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Tone/14.8.49/Tone.js"></script>
+    
+    <style>
+        body {
+            /* Fallback to highly readable Arial for best spatial clarity */
+            font-family: 'Arial', 'Inter', sans-serif;
+            background-color: #03001e;
+            overflow-x: hidden;
+        }
+        /* Custom scrollbar matching cosmic theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d0b21;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7928ca;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff007f;
+        }
+        /* Ambient cosmic glow shadows */
+        .cosmic-glow {
+            box-shadow: 0 0 25px rgba(121, 40, 202, 0.4);
+        }
+        /* Key press physical representation */
+        .key-active {
+            background-color: #ff007f !important;
+            color: white !important;
+            box-shadow: 0 0 15px #ff007f !important;
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen flex flex-col justify-between">
+
+    <!-- Header navigation bar containing score milestones, manual access, and audio controllers -->
+    <header class="border-b border-purple-900/40 bg-black/60 backdrop-blur-md py-4 px-6 z-10 sticky top-0">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-pink-500 to-purple-600 p-2.5 rounded-lg cosmic-glow">
+                    <i class="fa-solid fa-shuttle-space text-2xl animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black tracking-widest bg-clip-text text-transparent bg-gradient-to-r from-pink-500 via-purple-400 to-cyan-400">COSMIC TYPER</h1>
+                    <p class="text-[10px] text-purple-300 font-bold uppercase tracking-widest">Galaxy Defender Practice Core</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center bg-purple-950/40 border border-purple-800/50 px-3.5 py-1.5 rounded-full text-xs">
+                    <i class="fa-solid fa-trophy text-yellow-400 mr-2"></i>
+                    <span class="text-purple-300 mr-1">Best WPM:</span>
+                    <span id="global-high-wpm" class="font-bold text-cyan-400">0</span>
+                </div>
+                <button id="audio-toggle" class="bg-purple-900/50 hover:bg-purple-800/60 border border-purple-700/50 p-2.5 rounded-full transition-all duration-300 flex items-center justify-center">
+                    <i id="audio-icon" class="fa-solid fa-volume-high text-cyan-400 w-5 h-5 flex items-center justify-center"></i>
+                </button>
+                <button id="how-to-play-btn" class="bg-purple-900/50 hover:bg-purple-800/60 border border-purple-700/50 px-4 py-2 rounded-full text-xs font-semibold tracking-wider transition-all duration-300">
+                    <i class="fa-solid fa-circle-question mr-1"></i> MANUAL
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 flex flex-col gap-6 relative">
+        
+        <!-- ================= MAIN MENU PANEL ================= -->
+        <div id="main-menu" class="flex-grow flex flex-col items-center justify-center py-6">
+            <div class="text-center max-w-2xl px-4 mb-8">
+                <span class="bg-purple-950 text-pink-400 text-xs font-extrabold px-4 py-1.5 rounded-full border border-pink-500/30 uppercase tracking-widest">System Ready to Engage</span>
+                <h2 class="text-4xl sm:text-6xl font-black mt-4 mb-6 tracking-wide text-transparent bg-clip-text bg-gradient-to-b from-white to-purple-400">
+                    DEFEND THE SECTOR
+                </h2>
+                <p class="text-purple-200 text-sm sm:text-base leading-relaxed">
+                    Type incoming words carefully matching uppercase and lowercase characters. Blasting bosses will test your typing speed and structural accuracy across 15 critical system modules.
+                </p>
+            </div>
+
+            <div class="w-full max-w-4xl bg-black/50 border border-purple-900/60 rounded-2xl p-6 backdrop-blur-md cosmic-glow">
+                <div class="flex flex-col sm:flex-row justify-between items-center border-b border-purple-900/40 pb-4 mb-6 gap-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-pink-400">SELECT COMBAT VECTOR</h3>
+                        <p class="text-xs text-purple-400">Progress through difficulties to unlock higher modules.</p>
+                    </div>
+                    <!-- Legend Indicators -->
+                    <div class="flex gap-4 text-xs">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-emerald-500 rounded"></span> Easy (1-5)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-yellow-500 rounded"></span> Medium (6-10)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-rose-500 rounded"></span> Hard (11-15)</span>
+                    </div>
+                </div>
+
+                <div id="levels-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                    <!-- Dynamic level grids injected by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Fast Launch Shortcut Button -->
+            <button id="quick-start-btn" class="mt-8 bg-gradient-to-r from-pink-600 via-purple-600 to-cyan-500 hover:from-pink-500 hover:to-cyan-400 px-8 py-4 rounded-xl font-bold tracking-widest text-lg transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-pink-500/20 w-full max-w-xs text-center flex items-center justify-center gap-3">
+                <i class="fa-solid fa-gamepad"></i> QUICK LAUNCH
+            </button>
+        </div>
+
+        <!-- ================= ACTIVE GAME PANEL ================= -->
+        <div id="game-panel" class="hidden flex-grow flex flex-col gap-4">
+            
+            <div class="flex flex-wrap justify-between items-center bg-black/70 border border-purple-900/60 p-4 rounded-xl backdrop-blur-sm gap-4">
+                <div class="flex items-center gap-3">
+                    <button id="btn-back-to-menu" class="hover:bg-purple-950/60 text-purple-300 border border-purple-900 px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-left"></i> ESCAPE
+                    </button>
+                    <div>
+                        <h4 id="hud-level-title" class="font-bold text-pink-400 text-sm tracking-wide">LEVEL 1: ALPHA PROBE 'HOME ROW'</h4>
+                        <p id="hud-level-desc" class="text-[10px] text-purple-400 uppercase tracking-wider font-bold">MODE: EASY / HOME ROW FOCUS</p>
+                    </div>
+                </div>
+
+                <!-- Stats Badges -->
+                <div class="flex flex-wrap gap-2.5 sm:gap-4 text-xs font-semibold">
+                    <div class="bg-purple-950/30 border border-purple-800/40 px-3 py-2 rounded-lg flex items-center gap-2">
+                        <span class="text-purple-400 uppercase text-[10px]">Score</span>
+                        <span id="stat-score" class="text-cyan-400 font-bold text-sm">0000</span>
+                    </div>
+                    <div class="bg-purple-950/30 border border-purple-800/40 px-3 py-2 rounded-lg flex items-center gap-2">
+                        <span class="text-purple-400 uppercase text-[10px]">WPM</span>
+                        <span id="stat-wpm" class="text-green-400 font-bold text-sm">0</span>
+                    </div>
+                    <div class="bg-purple-950/30 border border-purple-800/40 px-3 py-2 rounded-lg flex items-center gap-2">
+                        <span class="text-purple-400 uppercase text-[10px]">Accuracy</span>
+                        <span id="stat-accuracy" class="text-yellow-400 font-bold text-sm">100%</span>
+                    </div>
+                    <div class="bg-purple-950/30 border border-purple-800/40 px-3 py-2 rounded-lg flex items-center gap-2">
+                        <span class="text-purple-400 uppercase text-[10px]">Shield</span>
+                        <div class="w-16 bg-purple-950 h-3.5 rounded border border-purple-800/50 overflow-hidden relative">
+                            <div id="player-shield-bar" class="bg-gradient-to-r from-red-500 to-cyan-400 h-full transition-all duration-300" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Combat Canvas Window Frame -->
+            <div class="relative w-full flex-grow bg-black/85 rounded-2xl border border-purple-800/50 overflow-hidden min-h-[450px] flex flex-col justify-end">
+                
+                <!-- Boss Status Bar overlay -->
+                <div id="boss-hud" class="absolute top-4 left-1/2 -translate-x-1/2 w-11/12 max-w-lg z-10 transition-all duration-500">
+                    <div class="bg-black/90 border border-pink-500/40 rounded-xl p-3 backdrop-blur-md shadow-lg shadow-pink-900/20">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span id="boss-name" class="text-xs font-bold uppercase text-pink-400 tracking-wider">BOSS: MODULE DELTA</span>
+                            <span id="boss-hp-text" class="text-xs font-bold text-pink-500">12 / 12 HP</span>
+                        </div>
+                        <div class="w-full bg-pink-950/40 h-3 rounded-full overflow-hidden border border-pink-500/30">
+                            <div id="boss-hp-bar" class="bg-gradient-to-r from-pink-500 via-purple-500 to-rose-500 h-full transition-all duration-300" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input prompt tracker overlay -->
+                <div id="typing-guide-container" class="absolute bottom-28 left-1/2 -translate-x-1/2 z-10 text-center pointer-events-none">
+                    <p id="active-target-hint" class="text-xs text-cyan-400 bg-black/90 border border-cyan-800/40 px-4 py-1.5 rounded-full animate-pulse hidden tracking-wide">
+                        TARGET LOCK: <span class="font-black text-white" id="target-word-display">WORD</span>
+                    </p>
+                </div>
+
+                <!-- Game Canvas Rendering Terminal -->
+                <canvas id="game-canvas" class="block w-full h-full cursor-none"></canvas>
+            </div>
+
+            <!-- Virtual Keyboard Visualizer for accessibility & layout feedback -->
+            <div class="bg-black/60 border border-purple-900/40 p-4 rounded-xl backdrop-blur-sm hidden md:block">
+                <div class="max-w-3xl mx-auto flex flex-col gap-1.5 select-none opacity-80 hover:opacity-100 transition-opacity">
+                    <!-- Row 1 -->
+                    <div class="flex justify-center gap-1.5 text-xs font-semibold text-purple-300">
+                        <kbd id="key-q" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">Q</kbd>
+                        <kbd id="key-w" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">W</kbd>
+                        <kbd id="key-e" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">E</kbd>
+                        <kbd id="key-r" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">R</kbd>
+                        <kbd id="key-t" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">T</kbd>
+                        <kbd id="key-y" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">Y</kbd>
+                        <kbd id="key-u" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">U</kbd>
+                        <kbd id="key-i" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">I</kbd>
+                        <kbd id="key-o" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">O</kbd>
+                        <kbd id="key-p" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">P</kbd>
+                    </div>
+                    <!-- Row 2 -->
+                    <div class="flex justify-center gap-1.5 text-xs font-semibold text-purple-300">
+                        <kbd id="key-a" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">A</kbd>
+                        <kbd id="key-s" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">S</kbd>
+                        <kbd id="key-d" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">D</kbd>
+                        <kbd id="key-f" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">F</kbd>
+                        <kbd id="key-g" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">G</kbd>
+                        <kbd id="key-h" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">H</kbd>
+                        <kbd id="key-j" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">J</kbd>
+                        <kbd id="key-k" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">K</kbd>
+                        <kbd id="key-l" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">L</kbd>
+                    </div>
+                    <!-- Row 3 -->
+                    <div class="flex justify-center gap-1.5 text-xs font-semibold text-purple-300">
+                        <kbd id="key-z" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">Z</kbd>
+                        <kbd id="key-x" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">X</kbd>
+                        <kbd id="key-c" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">C</kbd>
+                        <kbd id="key-v" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">V</kbd>
+                        <kbd id="key-b" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">B</kbd>
+                        <kbd id="key-n" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">N</kbd>
+                        <kbd id="key-m" class="bg-purple-950/40 border border-purple-900/80 px-3.5 py-2.5 rounded shadow w-10 text-center transition-all">M</kbd>
+                    </div>
+                    <!-- Row 4 -->
+                    <div class="flex justify-center gap-1.5 text-xs font-semibold text-purple-300">
+                        <kbd id="key-space" class="bg-purple-950/40 border border-purple-900/80 py-2.5 rounded shadow w-72 text-center transition-all tracking-wider font-bold">SPACE</kbd>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= HOW TO PLAY MODAL ================= -->
+        <div id="how-to-play-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+            <div class="bg-gradient-to-b from-purple-950 to-black border-2 border-purple-800 rounded-2xl max-w-lg w-full p-6 relative shadow-2xl cosmic-glow">
+                <button id="close-modal-btn" class="absolute top-4 right-4 text-purple-400 hover:text-white transition">
+                    <i class="fa-solid fa-circle-xmark text-xl"></i>
+                </button>
+                <div class="text-center mb-6">
+                    <i class="fa-solid fa-shuttle-space text-4xl text-pink-500 animate-bounce mb-2"></i>
+                    <h3 class="text-2xl font-bold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-cyan-400">COMBAT MANUAL</h3>
+                </div>
+                <div class="space-y-4 text-sm text-purple-200 leading-relaxed max-h-[400px] overflow-y-auto pr-2">
+                    <p>Welcome, Commander. In order to destroy the hostile bosses, you must defend your sector coordinates by typing the falling items using your physical keyboard:</p>
+                    <div class="bg-black/40 border border-purple-900/60 rounded-lg p-3 space-y-2">
+                        <div class="flex gap-3"><span class="text-cyan-400 font-bold">1. Check Case:</span><span>Type the letters exactly as shown. Both uppercase [A-Z] and lowercase [a-z] must match.</span></div>
+                        <div class="flex gap-3"><span class="text-cyan-400 font-bold">2. Focus Lock:</span><span>Once you type the first letter of a word, your targeting coordinates will focus solely on that word until complete.</span></div>
+                        <div class="flex gap-3"><span class="text-cyan-400 font-bold">3. Fire Heavy Laser:</span><span>Completing a word successfully fires a direct blast vector, damaging the sector's Boss.</span></div>
+                        <div class="flex gap-3"><span class="text-cyan-400 font-bold">4. Preserve Shield:</span><span>Do not let falling words reach your defensive perimeter at the bottom, or your shield will deteriorate!</span></div>
+                    </div>
+                    <p>There are <span class="text-pink-400 font-bold">15 Progressive Stages</span> grouped in three tiers:</p>
+                    <ul class="list-disc pl-5 space-y-1 text-xs">
+                        <li><span class="text-emerald-400 font-bold">Levels 1-5 (Easy):</span> Clean quadrant words (Home, Top, and Bottom Rows) designed to build high-accuracy muscle memory.</li>
+                        <li><span class="text-yellow-400 font-bold">Levels 6-10 (Medium):</span> Fast-moving mid-length terms and uppercase structures representing starship components.</li>
+                        <li><span class="text-rose-400 font-bold">Levels 11-15 (Hard):</span> High-speed long vocabulary strings, numbers, code variables, and complete orbital defense sequences.</li>
+                    </ul>
+                </div>
+                <button id="manual-dismiss-btn" class="mt-6 w-full bg-pink-600 hover:bg-pink-500 py-3 rounded-xl font-bold text-xs tracking-wide transition-all">
+                    UNDERSTOOD & READY
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= LEVEL STATUS MODAL (CLEAR / GAMEOVER) ================= -->
+        <div id="stats-modal" class="hidden fixed inset-0 bg-black/95 backdrop-blur-md z-40 flex items-center justify-center p-4">
+            <div class="bg-gradient-to-b from-purple-950 to-black border-2 border-purple-800 rounded-2xl max-w-md w-full p-6 text-center cosmic-glow">
+                <div id="stats-modal-icon" class="text-5xl mb-3">
+                    <i class="fa-solid fa-trophy text-yellow-400 animate-bounce"></i>
+                </div>
+                <h3 id="stats-modal-title" class="text-2xl font-black uppercase tracking-wider text-green-400">LEVEL CLEAR</h3>
+                <p id="stats-modal-subtitle" class="text-xs text-purple-300 mb-6">SECTOR SCANNING COMPLETED</p>
+
+                <!-- Detailed Performance Matrix -->
+                <div class="bg-black/50 border border-purple-900/60 rounded-xl p-4 mb-6 space-y-3.5 text-left text-sm">
+                    <div class="flex justify-between items-center">
+                        <span class="text-purple-300"><i class="fa-solid fa-star text-pink-500 mr-2"></i> Final Score:</span>
+                        <span id="end-stat-score" class="text-cyan-400 font-bold text-lg">0000</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-purple-300"><i class="fa-solid fa-bolt text-green-500 mr-2"></i> Peak Typing Speed:</span>
+                        <span id="end-stat-wpm" class="text-green-400 font-bold text-lg">0 WPM</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-purple-300"><i class="fa-solid fa-circle-check text-yellow-500 mr-2"></i> Precision Accuracy:</span>
+                        <span id="end-stat-accuracy" class="text-yellow-400 font-bold text-lg">100%</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-purple-300"><i class="fa-solid fa-clock text-blue-500 mr-2"></i> Mission Duration:</span>
+                        <span id="end-stat-time" class="text-blue-400 font-bold text-lg">0s</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2.5">
+                    <button id="stats-next-action-btn" class="w-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 py-3.5 rounded-xl font-bold tracking-wide text-sm transition-all shadow-lg">
+                        NEXT COMBAT SECTOR
+                    </button>
+                    <button id="stats-retry-btn" class="w-full bg-purple-900/40 hover:bg-purple-800/60 border border-purple-700/50 py-3 rounded-xl font-semibold text-xs text-purple-300 transition-all">
+                        REPLAY CURRENT STAGE
+                    </button>
+                    <button id="stats-menu-btn" class="w-full bg-transparent hover:bg-purple-950/30 text-xs text-purple-400 underline transition-all mt-2">
+                        RETURN TO CHRONO-GRID
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="border-t border-purple-900/30 bg-black/40 py-3 px-6 text-center text-xs text-purple-400">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <span>Cosmic Typer core practices. Designed to increase typographic telemetry & precision accuracy.</span>
+            <div class="flex gap-4">
+                <span class="text-cyan-400"><i class="fa-solid fa-keyboard mr-1"></i> Hardware Keyboard Recommended</span>
+                <span class="text-pink-400"><i class="fa-solid fa-shield-halved mr-1"></i> 15 Progressive Sectors</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GAMEPLAY ENGINE & WEB AUDIO SIMULATION ENGINE -->
+    <script>
+        const LEVELS_DB = [
+            // --- EASY TIERS (1-5): Words practicing single quadrants or shift key combinations ---
+            {
+                id: 1,
+                name: "Alpha Probe 'Home Row'",
+                difficulty: "easy",
+                description: "Basic home row practice. Practice typing simple words using: A, S, D, F, G, H, J, K, L.",
+                hp: 12,
+                colors: { primary: "#4ade80", trail: "rgba(74, 222, 128, 0.2)" },
+                vocabulary: ["Sad", "Glad", "Lad", "Ask", "Falls", "Glass", "Dash", "Gash", "Salad", "Flash", "Hag", "Jag", "Asks"],
+                speed: 0.5,
+                spawnRate: 2500,
+                isWord: true
+            },
+            {
+                id: 2,
+                name: "Sentry Cruiser 'Top Row'",
+                difficulty: "easy",
+                description: "Top row mapping calibrator. Type easy words such as 'Pet', 'Row', and 'Write'.",
+                hp: 16,
+                colors: { primary: "#10b981", trail: "rgba(16, 185, 129, 0.2)" },
+                vocabulary: ["Pet", "Row", "Wet", "Try", "Put", "Out", "Quiet", "Write", "Power", "Route", "Tree", "Wire", "Your", "Type"],
+                speed: 0.55,
+                spawnRate: 2400,
+                isWord: true
+            },
+            {
+                id: 3,
+                name: "Heavy Miner 'Bottom Row'",
+                difficulty: "easy",
+                description: "Integrate bottom row structures: Z, X, C, V, B, N, M combined with home keys.",
+                hp: 20,
+                colors: { primary: "#06b6d4", trail: "rgba(6, 182, 212, 0.2)" },
+                vocabulary: ["Zebra", "Cow", "Box", "Man", "Van", "Cab", "Zip", "Max", "Mix", "Can", "Ban", "New", "Zone", "Apex"],
+                speed: 0.6,
+                spawnRate: 2300,
+                isWord: true
+            },
+            {
+                id: 4,
+                name: "Scout Mech 'Horizon'",
+                difficulty: "easy",
+                description: "Mixed short vocabulary words. Focus on standard layout finger shifts.",
+                hp: 25,
+                colors: { primary: "#3b82f6", trail: "rgba(59, 130, 246, 0.2)" },
+                vocabulary: ["Cat", "Dog", "Sun", "Sky", "Ice", "Red", "Fly", "Big", "Run", "Hot", "Map", "Key", "Gem", "Sea", "Air", "Boy"],
+                speed: 0.65,
+                spawnRate: 2100,
+                isWord: true
+            },
+            {
+                id: 5,
+                name: "Shield Command 'Aegis'",
+                difficulty: "easy",
+                description: "Basic capitalized shifts. Dynamic short words featuring initial capitals.",
+                hp: 30,
+                colors: { primary: "#6366f1", trail: "rgba(99, 102, 241, 0.2)" },
+                vocabulary: ["Ask", "Get", "Put", "Run", "Zip", "Vow", "Joy", "Fox", "Wet", "Off", "Yes", "Now", "Try", "Use", "Win"],
+                speed: 0.7,
+                spawnRate: 2000,
+                isWord: true
+            },
+            // --- MEDIUM TIERS (6-10): Fast galactic terms, system configurations, and capitalized codes ---
+            {
+                id: 6,
+                name: "Cargo Hauler 'Behemoth'",
+                difficulty: "medium",
+                description: "Medium-speed space terminology. Quick reaction mixed-case words.",
+                hp: 40,
+                colors: { primary: "#fbbf24", trail: "rgba(251, 191, 36, 0.2)" },
+                vocabulary: ["Sun", "Com", "Ray", "Zip", "War", "Fly", "Sub", "Jet", "Pod", "Ion", "Map", "Orb", "Sky", "Run", "Key", "Gem", "Gas"],
+                speed: 0.8,
+                spawnRate: 2200,
+                isWord: true
+            },
+            {
+                id: 7,
+                name: "Hunter 'Oblivion'",
+                difficulty: "medium",
+                description: "4-Letter orbital operations language with selective capitalizations.",
+                hp: 50,
+                colors: { primary: "#f59e0b", trail: "rgba(245, 158, 11, 0.2)" },
+                vocabulary: ["Void", "Warp", "Star", "Dust", "Nova", "Ship", "Beam", "Core", "Zone", "Mars", "Moon", "Glow", "Dark", "Fire", "Fuel", "Helm", "NEO", "UFO"],
+                speed: 0.9,
+                spawnRate: 2100,
+                isWord: true
+            },
+            {
+                id: 8,
+                name: "Frigate 'Star-Stalker'",
+                difficulty: "medium",
+                description: "5-Letter aerospace terminology. Complex capitalization shifts.",
+                hp: 60,
+                colors: { primary: "#ea580c", trail: "rgba(234, 88, 12, 0.2)" },
+                vocabulary: ["Solar", "Orbit", "Comet", "Laser", "Pulse", "Space", "Probe", "Alien", "Shield", "Rocket", "Giant", "Flare", "Radar", "Earth", "APEX", "TITAN"],
+                speed: 1.0,
+                spawnRate: 2000,
+                isWord: true
+            },
+            {
+                id: 9,
+                name: "Stealth Raider 'Wraith'",
+                difficulty: "medium",
+                description: "Deep space structures and celestial mechanics vocabulary.",
+                hp: 70,
+                colors: { primary: "#d97706", trail: "rgba(217, 119, 6, 0.2)" },
+                vocabulary: ["Nebula", "Galaxy", "Quasar", "Pulsar", "Meteor", "Planet", "Vacuum", "Cosmos", "Thruster", "Gravity", "Shuttle", "Station", "NASA", "SpaceX"],
+                speed: 1.1,
+                spawnRate: 1900,
+                isWord: true
+            },
+            {
+                id: 10,
+                name: "Defense Core 'Phalanx'",
+                difficulty: "medium",
+                description: "Full security system overrides. Rapid-fire capitalized defense keys.",
+                hp: 85,
+                colors: { primary: "#e11d48", trail: "rgba(225, 29, 72, 0.2)" },
+                vocabulary: ["Launch", "Shield", "Thruster", "Engine", "System", "Vector", "Target", "Laser", "Hyper", "Sector", "Orbit", "Debris", "ENGAGE", "REBOOT"],
+                speed: 1.2,
+                spawnRate: 1700,
+                isWord: true
+            },
+            // --- HARD TIERS (11-15): Complex code commands, orbital sentences, and calculation modules ---
+            {
+                id: 11,
+                name: "Battleship 'Dreadnought'",
+                difficulty: "hard",
+                description: "Long complex spatial terminology containing alternating key positions.",
+                hp: 100,
+                colors: { primary: "#ef4444", trail: "rgba(239, 68, 68, 0.2)" },
+                vocabulary: ["Asteroid", "BlackHole", "Astronaut", "Telemetry", "Propulsion", "Satellite", "Atmosphere", "StarLight", "SuperNova", "ExoPlanet"],
+                speed: 1.15,
+                spawnRate: 2200,
+                isWord: true
+            },
+            {
+                id: 12,
+                name: "Anomalous 'Singularity'",
+                difficulty: "hard",
+                description: "Extreme length scientific variables with advanced capital-letter pacing.",
+                hp: 120,
+                colors: { primary: "#f43f5e", trail: "rgba(244, 63, 94, 0.2)" },
+                vocabulary: ["Gravitational", "InterStellar", "AstroPhysics", "Constellation", "ThermoNuclear", "ElectroMagnetic", "NanoTechnology", "ExtraTerrestrial"],
+                speed: 1.2,
+                spawnRate: 2100,
+                isWord: true
+            },
+            {
+                id: 13,
+                name: "Bio-Construct 'Leviathan'",
+                difficulty: "hard",
+                description: "Mixed code variables. Features digits and symbols integrated in strings.",
+                hp: 140,
+                colors: { primary: "#ec4899", trail: "rgba(236, 72, 153, 0.2)" },
+                vocabulary: ["SectorNine", "WarpSpeed_9", "ShieldHP_100", "LaserFrequency", "MatrixSystem", "AlphaProbe", "RebootMainframe", "CommsOnline"],
+                speed: 1.3,
+                spawnRate: 2000,
+                isWord: true
+            },
+            {
+                id: 14,
+                name: "AI Sub-Core 'HAL-9000'",
+                difficulty: "hard",
+                description: "Rapidly dropping system alert patterns testing structural endurance.",
+                hp: 160,
+                colors: { primary: "#d946ef", trail: "rgba(217, 70, 239, 0.2)" },
+                vocabulary: ["Override", "ALERT", "SystemError", "CriticalSys", "Vector2D", "PulseWave", "ShieldX", "TargetLock", "FireNow", "DestroyAll"],
+                speed: 1.45,
+                spawnRate: 1550,
+                isWord: true
+            },
+            {
+                id: 15,
+                name: "Cosmic Overlord 'Omega'",
+                difficulty: "hard",
+                description: "The ultimate challenge. Full spatial defense directives containing spaces and punctuation.",
+                hp: 200,
+                colors: { primary: "#a855f7", trail: "rgba(168, 85, 247, 0.2)" },
+                vocabulary: [
+                    "Engage absolute Hyper-Drive instantly.",
+                    "Fire all Proton Torpedoes at the shield.",
+                    "System Mainframe is fully compromised.",
+                    "Deploy Cosmic Energy defense barriers.",
+                    "Entering deep Warp Space coordinates.",
+                    "Maximum typing Velocity accomplished."
+                ],
+                speed: 1.4,
+                spawnRate: 3600,
+                isWord: true
+            }
+        ];
+
+        let audioMuted = false;
+        let audioInitialized = false;
+        let synth, noiseSynth, metalSynth;
+        let lastAudioTime = 0;
+
+        // Collision-free scheduler timeline to avoid browser synth congestion
+        function getSafeTime() {
+            try {
+                const now = Tone.now();
+                if (now <= lastAudioTime) {
+                    lastAudioTime = lastAudioTime + 0.01;
+                } else {
+                    lastAudioTime = now;
+                }
+                return lastAudioTime;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        function initAudio() {
+            if (audioInitialized) return;
+            try {
+                // Initialize high-pass filter synth for lasers
+                synth = new Tone.MonoSynth({
+                    oscillator: { type: "sawtooth" },
+                    envelope: { attack: 0.005, decay: 0.1, sustain: 0.1, release: 0.1 },
+                    filter: { Q: 1, type: "lowpass", frequency: 2000 },
+                    filterEnvelope: { attack: 0.01, decay: 0.1, baseFrequency: 300, octaves: 4 }
+                }).toDestination();
+                synth.volume.value = -12;
+
+                // Noise-based explosion synthesizer
+                noiseSynth = new Tone.NoiseSynth({
+                    noise: { type: "pink" },
+                    envelope: { attack: 0.005, decay: 0.4, sustain: 0 }
+                }).toDestination();
+                noiseSynth.volume.value = -15;
+
+                // Metallic ping synth representing armor shield hits
+                metalSynth = new Tone.MetalSynth({
+                    frequency: 200,
+                    envelope: { attack: 0.001, decay: 0.2, release: 0.2 },
+                    harmonicity: 5.1,
+                    modulationIndex: 32,
+                    resonance: 4000
+                }).toDestination();
+                metalSynth.volume.value = -18;
+
+                audioInitialized = true;
+                console.log("Audio synthesizers successfully configured!");
+            } catch (e) {
+                console.warn("Tone.js failed to initialize:", e);
+            }
+        }
+
+        function playSound(type) {
+            if (audioMuted || !audioInitialized) return;
+            try {
+                const playTime = getSafeTime();
+                if (type === "laser") {
+                    synth.triggerAttackRelease("C4", "16n", playTime);
+                } else if (type === "hit") {
+                    metalSynth.triggerAttackRelease("16n", playTime);
+                } else if (type === "explosion") {
+                    noiseSynth.triggerAttackRelease("4n", playTime);
+                } else if (type === "error") {
+                    synth.triggerAttackRelease("F2", "8n", playTime);
+                } else if (type === "victory") {
+                    synth.triggerAttackRelease("C4", "16n", playTime);
+                    synth.triggerAttackRelease("E4", "16n", playTime + 0.1);
+                    synth.triggerAttackRelease("G4", "16n", playTime + 0.2);
+                    synth.triggerAttackRelease("C5", "8n", playTime + 0.3);
+                    lastAudioTime = playTime + 0.4;
+                } else if (type === "defeat") {
+                    synth.triggerAttackRelease("G2", "4n", playTime);
+                    synth.triggerAttackRelease("Eb2", "2n", playTime + 0.25);
+                    lastAudioTime = playTime + 0.5;
+                }
+            } catch (err) {
+                console.error("Failed to execute sound effect:", err);
+            }
+        }
+
+        // Setup audio toggle button behavior
+        const audioBtn = document.getElementById("audio-toggle");
+        const audioIcon = document.getElementById("audio-icon");
+        audioBtn.addEventListener("click", () => {
+            if (!audioInitialized) {
+                initAudio();
+                Tone.start();
+            }
+            audioMuted = !audioMuted;
+            if (audioMuted) {
+                audioIcon.className = "fa-solid fa-volume-xmark text-red-400 w-5 h-5 flex items-center justify-center";
+                audioBtn.classList.add("border-red-900/40");
+            } else {
+                audioIcon.className = "fa-solid fa-volume-high text-cyan-400 w-5 h-5 flex items-center justify-center";
+                audioBtn.classList.remove("border-red-900/40");
+            }
+        });
+
+        let unlockedLevel = parseInt(localStorage.getItem("cosmic_typer_unlocked") || "1");
+        let highestWpm = parseInt(localStorage.getItem("cosmic_typer_high_wpm") || "0");
+        document.getElementById("global-high-wpm").textContent = highestWpm;
+
+        let activeGameState = "menu"; // 'menu', 'playing', 'paused', 'finished'
+        let activeLevel = null;
+        let gameScore = 0;
+        let typedCorrectCount = 0;
+        let typedTotalCount = 0;
+        let playerShield = 100;
+        let bossMaxHp = 100;
+        let bossHp = 100;
+        let levelStartTime = 0;
+        let lastSpawnTime = 0;
+
+        // Space simulation entity storage lists
+        let fallingItems = [];
+        let playerLasers = [];
+        let stars = [];
+        let particles = [];
+        let targetedItem = null;
+
+        // Visual Canvas Setup
+        const canvas = document.getElementById("game-canvas");
+        const ctx = canvas.getContext("2d");
+
+        // Player Ship positioning rules
+        let playerShipX = canvas.width / 2;
+        const playerShipYOffset = 45; // clearance from visual canvas baseline
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            playerShipX = canvas.width / 2;
+        }
+        window.addEventListener("resize", resizeCanvas);
+
+        // Generate particle coordinates for starfield background depth
+        function initStars() {
+            stars = [];
+            const numStars = 100;
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 0.5,
+                    speed: Math.random() * 0.5 + 0.1,
+                    brightness: Math.random()
+                });
+            }
+        }
+
+        // Render standard modules inside selection screen
+        function renderLevelsGrid() {
+            const container = document.getElementById("levels-grid");
+            container.innerHTML = "";
+
+            LEVELS_DB.forEach((lvl) => {
+                const isLocked = lvl.id > unlockedLevel;
+                let difficultyColor = "border-emerald-500 bg-emerald-950/20 text-emerald-300";
+                if (lvl.difficulty === "medium") {
+                    difficultyColor = "border-yellow-500 bg-yellow-950/20 text-yellow-300";
+                } else if (lvl.difficulty === "hard") {
+                    difficultyColor = "border-rose-500 bg-rose-950/20 text-rose-300";
+                }
+
+                const card = document.createElement("button");
+                card.disabled = isLocked;
+                card.className = `flex flex-col p-4 rounded-xl border text-left transition-all duration-300 relative overflow-hidden group ${
+                    isLocked 
+                    ? "opacity-40 border-purple-950 bg-purple-950/10 cursor-not-allowed" 
+                    : `${difficultyColor} hover:scale-[1.03] active:scale-95 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer`
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center w-full mb-2">
+                        <span class="text-xs font-bold tracking-widest opacity-80">SECTOR ${lvl.id}</span>
+                        ${isLocked ? `<i class="fa-solid fa-lock text-purple-600"></i>` : `<i class="fa-solid fa-circle-play group-hover:animate-ping"></i>`}
+                    </div>
+                    <h4 class="text-sm font-black truncate w-full group-hover:text-white transition-colors">${lvl.name}</h4>
+                    <p class="text-[10px] text-purple-300 mt-1 line-clamp-2">${lvl.description}</p>
+                `;
+
+                if (!isLocked) {
+                    card.addEventListener("click", () => {
+                        initAudio();
+                        launchLevel(lvl);
+                    });
+                }
+                container.appendChild(card);
+            });
+        }
+
+        renderLevelsGrid();
+
+        function launchLevel(lvl) {
+            activeLevel = lvl;
+            activeGameState = "playing";
+            
+            document.getElementById("main-menu").classList.add("hidden");
+            document.getElementById("game-panel").classList.remove("hidden");
+
+            // Setup sector coordinates & counters
+            gameScore = 0;
+            typedCorrectCount = 0;
+            typedTotalCount = 0;
+            playerShield = 100;
+            bossMaxHp = lvl.hp;
+            bossHp = lvl.hp;
+            levelStartTime = Date.now();
+            lastSpawnTime = 0;
+
+            fallingItems = [];
+            playerLasers = [];
+            particles = [];
+            targetedItem = null;
+
+            // Clear visual keyboard styles
+            document.querySelectorAll("kbd").forEach(el => el.classList.remove("key-active"));
+
+            // Reconstruct HUD targets
+            document.getElementById("hud-level-title").textContent = `LEVEL ${lvl.id}: ${lvl.name.toUpperCase()}`;
+            document.getElementById("hud-level-desc").textContent = `MODE: ${lvl.difficulty.toUpperCase()} / SPEED x${lvl.speed}`;
+            document.getElementById("boss-name").textContent = `BOSS: ${lvl.name}`;
+            
+            document.getElementById("active-target-hint").classList.add("hidden");
+
+            updateHUD();
+            resizeCanvas();
+            initStars();
+
+            playSound("laser");
+        }
+
+        // Quick launch shortcut selector
+        document.getElementById("quick-start-btn").addEventListener("click", () => {
+            initAudio();
+            const currentLevelData = LEVELS_DB.find(l => l.id === Math.min(unlockedLevel, 15)) || LEVELS_DB[0];
+            launchLevel(currentLevelData);
+        });
+
+        document.getElementById("btn-back-to-menu").addEventListener("click", () => {
+            exitToMenu();
+        });
+
+        function exitToMenu() {
+            activeGameState = "menu";
+            document.getElementById("game-panel").classList.add("hidden");
+            document.getElementById("main-menu").classList.remove("hidden");
+            renderLevelsGrid();
+        }
+
+        function updateHUD() {
+            document.getElementById("stat-score").textContent = String(gameScore).padStart(4, "0");
+            
+            const timeElapsedMins = (Date.now() - levelStartTime) / 60000;
+            const wpm = timeElapsedMins > 0 ? Math.round((typedCorrectCount / 5) / timeElapsedMins) : 0;
+            document.getElementById("stat-wpm").textContent = wpm;
+
+            const acc = typedTotalCount > 0 ? Math.round((typedCorrectCount / typedTotalCount) * 100) : 100;
+            document.getElementById("stat-accuracy").textContent = `${acc}%`;
+
+            document.getElementById("player-shield-bar").style.width = `${playerShield}%`;
+            
+            document.getElementById("boss-hp-text").textContent = `${bossHp} / ${bossMaxHp} HP`;
+            document.getElementById("boss-hp-bar").style.width = `${(bossHp / bossMaxHp) * 100}%`;
+        }
+
+        function generateCosmicItem() {
+            if (!activeLevel) return;
+            
+            const vocab = activeLevel.vocabulary;
+            let chosenString = vocab[Math.floor(Math.random() * vocab.length)];
+
+            const margin = 60;
+            const targetX = margin + Math.random() * (canvas.width - margin * 2);
+
+            fallingItems.push({
+                id: Math.random().toString(36).substr(2, 9),
+                text: chosenString,
+                typedIndex: 0, 
+                x: targetX,
+                y: 80, 
+                speed: activeLevel.speed + (Math.random() * 0.15 - 0.05),
+                color: activeLevel.colors.primary,
+                pulse: 0
+            });
+        }
+
+        function animate() {
+            if (activeGameState === "playing") {
+                updatePhysics();
+                renderGame();
+            } else if (activeGameState === "menu") {
+                renderAttractScreen();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function updatePhysics() {
+            const now = Date.now();
+
+            if (now - lastSpawnTime > activeLevel.spawnRate) {
+                generateCosmicItem();
+                lastSpawnTime = now;
+            }
+
+            // Move starfield background particles
+            stars.forEach(star => {
+                star.y += star.speed;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+            });
+
+            // Tracking and homing player laser beams
+            for (let i = playerLasers.length - 1; i >= 0; i--) {
+                const laser = playerLasers[i];
+                if (laser.target) {
+                    const dx = laser.target.x - laser.x;
+                    const dy = laser.target.y - laser.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 15) {
+                        createExplosion(laser.target.x, laser.target.y, laser.target.color, 12);
+                        playerLasers.splice(i, 1);
+                        continue;
+                    }
+                    laser.x += (dx / dist) * 18;
+                    laser.y += (dy / dist) * 18;
+                } else {
+                    laser.y -= 12;
+                    if (laser.y < 0) {
+                        playerLasers.splice(i, 1);
+                    }
+                }
+            }
+
+            // Track debris coordinates and calculate boundaries
+            for (let i = fallingItems.length - 1; i >= 0; i--) {
+                const item = fallingItems[i];
+                item.y += item.speed;
+                item.pulse += 0.05;
+
+                // Threshold perimeter collision check
+                if (item.y > canvas.height - playerShipYOffset - 15) {
+                    playerShield = Math.max(0, playerShield - 15);
+                    createExplosion(item.x, item.y, "#ef4444", 30);
+                    playSound("error");
+
+                    if (targetedItem === item) {
+                        targetedItem = null;
+                        document.getElementById("active-target-hint").classList.add("hidden");
+                    }
+
+                    fallingItems.splice(i, 1);
+                    updateHUD();
+
+                    if (playerShield <= 0) {
+                        triggerGameOver();
+                    }
+                }
+            }
+
+            // Physics particle decay updates
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+
+        function createExplosion(x, y, color, count = 20) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color: color,
+                    alpha: 1,
+                    decay: Math.random() * 0.03 + 0.01,
+                    size: Math.random() * 3 + 1
+                });
+            }
+        }
+
+        function renderGame() {
+            ctx.fillStyle = "#05021a";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const gradient = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 50, canvas.width/2, canvas.height/2, canvas.width);
+            gradient.addColorStop(0, "rgba(23, 10, 52, 0.4)");
+            gradient.addColorStop(1, "rgba(3, 0, 30, 0.95)");
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(star => {
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.brightness + Math.sin(Date.now() * 0.005) * 0.15})`;
+                ctx.fillRect(star.x, star.y, star.size, star.size);
+            });
+
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            playerLasers.forEach(laser => {
+                ctx.strokeStyle = "#00ffff";
+                ctx.lineWidth = 3.5;
+                ctx.shadowColor = "#00ffff";
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.moveTo(laser.x, laser.y);
+                if (laser.target) {
+                    const dx = laser.target.x - laser.x;
+                    const dy = laser.target.y - laser.y;
+                    const d = Math.sqrt(dx * dx + dy * dy);
+                    ctx.lineTo(laser.x - (dx / d) * 15, laser.y - (dy / d) * 15);
+                } else {
+                    ctx.lineTo(laser.x, laser.y + 15);
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            });
+
+            drawPlayerShip();
+            drawActiveBoss();
+            drawFallingDebris();
+        }
+
+        function drawPlayerShip() {
+            const shipWidth = 50;
+            const shipHeight = 40;
+            const shipX = playerShipX;
+            const shipY = canvas.height - playerShipYOffset;
+
+            // Moving thruster light glows
+            const thrusterHeight = 15 + Math.sin(Date.now() * 0.1) * 6;
+            ctx.fillStyle = "rgba(255, 0, 127, 0.8)";
+            ctx.beginPath();
+            ctx.moveTo(shipX - 10, shipY + 5);
+            ctx.lineTo(shipX + 10, shipY + 5);
+            ctx.lineTo(shipX, shipY + 5 + thrusterHeight);
+            ctx.closePath();
+            ctx.fill();
+
+            // Structure drawing
+            ctx.strokeStyle = "#d946ef";
+            ctx.lineWidth = 2.5;
+            ctx.fillStyle = "#1e0b36";
+            ctx.beginPath();
+            ctx.moveTo(shipX, shipY - shipHeight); 
+            ctx.lineTo(shipX + shipWidth/2, shipY);
+            ctx.lineTo(shipX + shipWidth/3, shipY + 5);
+            ctx.lineTo(shipX - shipWidth/3, shipY + 5);
+            ctx.lineTo(shipX - shipWidth/2, shipY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#00ffff";
+            ctx.beginPath();
+            ctx.moveTo(shipX, shipY - shipHeight + 15);
+            ctx.lineTo(shipX + 8, shipY - 10);
+            ctx.lineTo(shipX - 8, shipY - 10);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawActiveBoss() {
+            if (!activeLevel) return;
+
+            const bossX = canvas.width / 2;
+            const bossY = 110;
+            const primaryColor = activeLevel.colors.primary;
+
+            const swayX = Math.sin(Date.now() * 0.001) * 15;
+            const swayY = Math.cos(Date.now() * 0.002) * 8;
+            const finalX = bossX + swayX;
+            const finalY = bossY + swayY;
+
+            ctx.strokeStyle = primaryColor;
+            ctx.shadowColor = primaryColor;
+            ctx.shadowBlur = 15 + Math.sin(Date.now() * 0.005) * 8;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(finalX, finalY, 45, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.shadowBlur = 0; 
+
+            ctx.fillStyle = "#090514";
+            ctx.strokeStyle = primaryColor;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(finalX, finalY, 30, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            const sizePulse = 12 + Math.sin(Date.now() * 0.01) * 4;
+            ctx.fillStyle = primaryColor;
+            ctx.beginPath();
+            ctx.arc(finalX, finalY, sizePulse, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Boss protective wings
+            ctx.lineWidth = 2;
+            ctx.fillStyle = "#1a052e";
+            ctx.beginPath();
+            ctx.moveTo(finalX - 30, finalY);
+            ctx.lineTo(finalX - 80, finalY - 20);
+            ctx.lineTo(finalX - 60, finalY + 30);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(finalX + 30, finalY);
+            ctx.lineTo(finalX + 80, finalY - 20);
+            ctx.lineTo(finalX + 60, finalY + 30);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        // Draws the falling debris with clear, large mixed-case typography (Arial)
+        function drawFallingDebris() {
+            ctx.save();
+            fallingItems.forEach(item => {
+                // Focus indicators
+                if (item === targetedItem) {
+                    ctx.strokeStyle = "rgba(0, 255, 255, 0.4)";
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(item.x, item.y - 10, 50, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = "#13092b";
+                ctx.strokeStyle = item.color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                const radius = Math.max(item.text.length * 8 + 18, 30);
+                ctx.arc(item.x, item.y - 10, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // High-visibility clear typeface for clean visual focus
+                ctx.font = "bold 20px 'Arial', 'Helvetica', sans-serif";
+                ctx.textAlign = "center";
+                
+                const text = item.text;
+                const typedIndex = item.typedIndex;
+                const totalWidth = ctx.measureText(text).width;
+                let startX = item.x - totalWidth / 2;
+
+                // Color character tracking highlights (accurate typing feedback)
+                for (let idx = 0; idx < text.length; idx++) {
+                    const char = text[idx];
+                    const charWidth = ctx.measureText(char).width;
+
+                    if (idx < typedIndex) {
+                        ctx.fillStyle = "#00ffff"; // Complete correct characters
+                        ctx.shadowColor = "#00ffff";
+                        ctx.shadowBlur = 5;
+                    } else if (idx === typedIndex && item === targetedItem) {
+                        ctx.fillStyle = "#ff007f"; // Next active key target
+                        ctx.shadowColor = "#ff007f";
+                        ctx.shadowBlur = 10;
+                    } else {
+                        ctx.fillStyle = "#ffffff"; // Remaining characters
+                        ctx.shadowBlur = 0;
+                    }
+
+                    ctx.fillText(char, startX + charWidth/2, item.y - 3);
+                    startX += charWidth;
+                    ctx.shadowBlur = 0;
+                }
+            });
+            ctx.restore();
+        }
+
+        function renderAttractScreen() {
+            ctx.fillStyle = "#030013";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(star => {
+                star.y += star.speed * 0.5;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.brightness})`;
+                ctx.fillRect(star.x, star.y, star.size, star.size);
+            });
+        }
+
+        initStars();
+        animate();
+
+        window.addEventListener("keydown", (e) => {
+            if (activeGameState !== "playing") return;
+
+            if (e.key === "Escape") {
+                exitToMenu();
+                return;
+            }
+
+            // Exclude structural key holds
+            if (e.key.length > 1 && e.key !== "Space" && e.key !== " ") return;
+
+            const pressedKey = e.key === " " ? " " : e.key;
+            
+            // Highlight matching keyboard character visually
+            let virtualKeyId = `key-${pressedKey.toLowerCase()}`;
+            if (pressedKey === " ") virtualKeyId = "key-space";
+            const kbdElement = document.getElementById(virtualKeyId);
+            if (kbdElement) {
+                kbdElement.classList.add("key-active");
+                setTimeout(() => kbdElement.classList.remove("key-active"), 120);
+            }
+
+            typedTotalCount++;
+
+            // Evaluate targeted lock
+            if (targetedItem) {
+                const targetChar = targetedItem.text[targetedItem.typedIndex];
+                if (pressedKey === targetChar) {
+                    registerKeyMatch();
+                } else {
+                    registerKeyFailure();
+                }
+            } else {
+                // Determine matching object based on baseline depth
+                let matchFound = null;
+                let lowestY = -999;
+
+                fallingItems.forEach(item => {
+                    if (item.text[0] === pressedKey && item.y > lowestY) {
+                        matchFound = item;
+                        lowestY = item.y;
+                    }
+                });
+
+                if (matchFound) {
+                    targetedItem = matchFound;
+                    
+                    const targetTip = document.getElementById("active-target-hint");
+                    targetTip.classList.remove("hidden");
+                    document.getElementById("target-word-display").textContent = targetedItem.text;
+
+                    registerKeyMatch();
+                } else {
+                    registerKeyFailure();
+                }
+            }
+        });
+
+        function registerKeyMatch() {
+            typedCorrectCount++;
+            targetedItem.typedIndex++;
+
+            playerLasers.push({
+                x: playerShipX,
+                y: canvas.height - playerShipYOffset,
+                target: targetedItem
+            });
+
+            playSound("laser");
+
+            if (targetedItem.typedIndex >= targetedItem.text.length) {
+                fireHeavyMissileAtBoss(targetedItem);
+            }
+
+            updateHUD();
+        }
+
+        function registerKeyFailure() {
+            playSound("error");
+            ctx.fillStyle = "rgba(239, 68, 68, 0.15)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            updateHUD();
+        }
+
+        function fireHeavyMissileAtBoss(item) {
+            const lengthMultiplier = item.text.length;
+            gameScore += 50 * lengthMultiplier;
+
+            createExplosion(item.x, item.y, item.color, 40);
+            playSound("explosion");
+
+            const idx = fallingItems.findIndex(i => i.id === item.id);
+            if (idx !== -1) fallingItems.splice(idx, 1);
+
+            targetedItem = null;
+            document.getElementById("active-target-hint").classList.add("hidden");
+
+            const bossX = canvas.width / 2;
+            const bossY = 110;
+            
+            setTimeout(() => {
+                if (activeGameState !== "playing") return;
+                
+                bossHp = Math.max(0, bossHp - 1);
+                createExplosion(bossX, bossY, activeLevel.colors.primary, 25);
+                playSound("hit");
+                updateHUD();
+
+                if (bossHp <= 0) {
+                    triggerLevelClear();
+                }
+            }, 300);
+        }
+
+        function triggerLevelClear() {
+            activeGameState = "finished";
+            playSound("victory");
+
+            if (activeLevel.id === unlockedLevel) {
+                unlockedLevel = Math.min(unlockedLevel + 1, 15);
+                localStorage.setItem("cosmic_typer_unlocked", unlockedLevel);
+            }
+
+            const timeElapsedMins = (Date.now() - levelStartTime) / 60000;
+            const finalWpm = Math.round((typedCorrectCount / 5) / timeElapsedMins);
+            if (finalWpm > highestWpm) {
+                highestWpm = finalWpm;
+                localStorage.setItem("cosmic_typer_high_wpm", highestWpm);
+                document.getElementById("global-high-wpm").textContent = highestWpm;
+            }
+
+            const modal = document.getElementById("stats-modal");
+            const modalTitle = document.getElementById("stats-modal-title");
+            const modalSubtitle = document.getElementById("stats-modal-subtitle");
+            const actionBtn = document.getElementById("stats-next-action-btn");
+            const iconContainer = document.getElementById("stats-modal-icon");
+
+            iconContainer.innerHTML = `<i class="fa-solid fa-trophy text-yellow-400 animate-bounce"></i>`;
+            modalTitle.textContent = "SECTOR CLEAR";
+            modalTitle.className = "text-2xl font-black uppercase tracking-wider text-green-400";
+            modalSubtitle.textContent = "COSMIC BOSS SHIELD DECOMPRESSED";
+
+            document.getElementById("end-stat-score").textContent = gameScore;
+            document.getElementById("end-stat-wpm").textContent = `${finalWpm} WPM`;
+            
+            const acc = typedTotalCount > 0 ? Math.round((typedCorrectCount / typedTotalCount) * 100) : 100;
+            document.getElementById("end-stat-accuracy").textContent = `${acc}%`;
+            document.getElementById("end-stat-time").textContent = `${Math.round((Date.now() - levelStartTime) / 1000)}s`;
+
+            if (activeLevel.id < 15) {
+                actionBtn.textContent = "NEXT COMBAT SECTOR";
+                actionBtn.onclick = () => {
+                    modal.classList.add("hidden");
+                    const nextLvl = LEVELS_DB.find(l => l.id === activeLevel.id + 1);
+                    launchLevel(nextLvl);
+                };
+            } else {
+                actionBtn.textContent = "CONGRATULATIONS WARRIOR";
+                actionBtn.onclick = () => {
+                    modal.classList.add("hidden");
+                    exitToMenu();
+                };
+            }
+
+            modal.classList.remove("hidden");
+        }
+
+        function triggerGameOver() {
+            activeGameState = "finished";
+            playSound("defeat");
+
+            const modal = document.getElementById("stats-modal");
+            const modalTitle = document.getElementById("stats-modal-title");
+            const modalSubtitle = document.getElementById("stats-modal-subtitle");
+            const actionBtn = document.getElementById("stats-next-action-btn");
+            const iconContainer = document.getElementById("stats-modal-icon");
+
+            iconContainer.innerHTML = `<i class="fa-solid fa-radiation text-rose-500 animate-spin text-5xl"></i>`;
+            modalTitle.textContent = "SHIELD COLLAPSED";
+            modalTitle.className = "text-2xl font-black uppercase tracking-wider text-rose-500";
+            modalSubtitle.textContent = "FALLING DEBRIS BREACHED THE SECTOR SECURITY";
+
+            const timeElapsedMins = (Date.now() - levelStartTime) / 60000;
+            const finalWpm = Math.round((typedCorrectCount / 5) / timeElapsedMins);
+
+            document.getElementById("end-stat-score").textContent = gameScore;
+            document.getElementById("end-stat-wpm").textContent = `${finalWpm} WPM`;
+            
+            const acc = typedTotalCount > 0 ? Math.round((typedCorrectCount / typedTotalCount) * 100) : 100;
+            document.getElementById("end-stat-accuracy").textContent = `${acc}%`;
+            document.getElementById("end-stat-time").textContent = `${Math.round((Date.now() - levelStartTime) / 1000)}s`;
+
+            actionBtn.textContent = "RELAUNCH SIMULATION";
+            actionBtn.onclick = () => {
+                modal.classList.add("hidden");
+                launchLevel(activeLevel);
+            };
+
+            modal.classList.remove("hidden");
+        }
+
+        // Setup replay and menu buttons inside modal actions
+        document.getElementById("stats-retry-btn").addEventListener("click", () => {
+            document.getElementById("stats-modal").classList.add("hidden");
+            launchLevel(activeLevel);
+        });
+
+        document.getElementById("stats-menu-btn").addEventListener("click", () => {
+            document.getElementById("stats-modal").classList.add("hidden");
+            exitToMenu();
+        });
+
+        const manualModal = document.getElementById("how-to-play-modal");
+        
+        document.getElementById("how-to-play-btn").addEventListener("click", () => {
+            initAudio();
+            manualModal.classList.remove("hidden");
+        });
+
+        document.getElementById("close-modal-btn").addEventListener("click", () => {
+            manualModal.classList.add("hidden");
+        });
+
+        document.getElementById("manual-dismiss-btn").addEventListener("click", () => {
+            manualModal.classList.add("hidden");
+        });
+    </script>
+</body>
+</html>
