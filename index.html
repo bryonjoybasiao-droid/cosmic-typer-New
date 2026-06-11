@@ -10,12 +10,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
     <!-- FontAwesome for visual control icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Tone.js for browser-synthesized audio effects (using corrected lowercase path) -->
+    <!-- Tone.js for browser-synthesized audio effects -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     
     <style>
         body {
-            /* Fallback to highly readable Arial for best spatial clarity */
             font-family: 'Arial', 'Inter', sans-serif;
             background-color: #03001e;
             overflow-x: hidden;
@@ -49,7 +48,6 @@
 </head>
 <body class="text-white min-h-screen flex flex-col justify-between">
 
-    <!-- Header navigation bar containing score milestones, manual access, and audio controllers -->
     <header class="border-b border-purple-900/40 bg-black/60 backdrop-blur-md py-4 px-6 z-10 sticky top-0">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3">
@@ -153,7 +151,7 @@
                 </div>
             </div>
 
-            <!-- Combat Canvas Window Frame -->
+            <!-- Combat Canvas Window Frame (Using relative heights with rigid container bounds) -->
             <div class="relative w-full flex-grow bg-black/85 rounded-2xl border border-purple-800/50 overflow-hidden min-h-[450px] flex flex-col justify-end">
                 
                 <!-- Boss Status Bar overlay -->
@@ -176,8 +174,8 @@
                     </p>
                 </div>
 
-                <!-- Game Canvas Rendering Terminal -->
-                <canvas id="game-canvas" class="block w-full h-full cursor-none"></canvas>
+                <!-- Game Canvas Rendering Terminal (Changed class to absolute to secure dynamic height calculations) -->
+                <canvas id="game-canvas" class="absolute inset-0 w-full h-full cursor-none block"></canvas>
             </div>
 
             <!-- Virtual Keyboard Visualizer for accessibility & layout feedback -->
@@ -244,12 +242,6 @@
                         <div class="flex gap-3"><span class="text-cyan-400 font-bold">3. Fire Heavy Laser:</span><span>Completing a word successfully fires a direct blast vector, damaging the sector's Boss.</span></div>
                         <div class="flex gap-3"><span class="text-cyan-400 font-bold">4. Preserve Shield:</span><span>Do not let falling words reach your defensive perimeter at the bottom, or your shield will deteriorate!</span></div>
                     </div>
-                    <p>There are <span class="text-pink-400 font-bold">15 Progressive Stages</span> grouped in three tiers:</p>
-                    <ul class="list-disc pl-5 space-y-1 text-xs">
-                        <li><span class="text-emerald-400 font-bold">Levels 1-5 (Easy):</span> Clean quadrant words (Home, Top, and Bottom Rows) designed to build high-accuracy muscle memory.</li>
-                        <li><span class="text-yellow-400 font-bold">Levels 6-10 (Medium):</span> Fast-moving mid-length terms and uppercase structures representing starship components.</li>
-                        <li><span class="text-rose-400 font-bold">Levels 11-15 (Hard):</span> High-speed long vocabulary strings, numbers, code variables, and complete orbital defense sequences.</li>
-                    </ul>
                 </div>
                 <button id="manual-dismiss-btn" class="mt-6 w-full bg-pink-600 hover:bg-pink-500 py-3 rounded-xl font-bold text-xs tracking-wide transition-all">
                     UNDERSTOOD & READY
@@ -280,10 +272,6 @@
                         <span class="text-purple-300"><i class="fa-solid fa-circle-check text-yellow-500 mr-2"></i> Precision Accuracy:</span>
                         <span id="end-stat-accuracy" class="text-yellow-400 font-bold text-lg">100%</span>
                     </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-purple-300"><i class="fa-solid fa-clock text-blue-500 mr-2"></i> Mission Duration:</span>
-                        <span id="end-stat-time" class="text-blue-400 font-bold text-lg">0s</span>
-                    </div>
                 </div>
 
                 <div class="flex flex-col gap-2.5">
@@ -304,18 +292,13 @@
 
     <footer class="border-t border-purple-900/30 bg-black/40 py-3 px-6 text-center text-xs text-purple-400">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-            <span>Cosmic Typer core practices. Designed to increase typographic telemetry & precision accuracy.</span>
-            <div class="flex gap-4">
-                <span class="text-cyan-400"><i class="fa-solid fa-keyboard mr-1"></i> Hardware Keyboard Recommended</span>
-                <span class="text-pink-400"><i class="fa-solid fa-shield-halved mr-1"></i> 15 Progressive Sectors</span>
-            </div>
+            <span>Cosmic Typer practice framework. Designed to optimize typographic muscle memory.</span>
         </div>
     </footer>
 
     <!-- GAMEPLAY ENGINE & WEB AUDIO SIMULATION ENGINE -->
     <script>
         const LEVELS_DB = [
-            // --- EASY TIERS (1-5): Words practicing single quadrants or shift key combinations ---
             {
                 id: 1,
                 name: "Alpha Probe 'Home Row'",
@@ -323,10 +306,9 @@
                 description: "Basic home row practice. Practice typing simple words using: A, S, D, F, G, H, J, K, L.",
                 hp: 12,
                 colors: { primary: "#4ade80", trail: "rgba(74, 222, 128, 0.2)" },
-                vocabulary: ["Sad", "Glad", "Lad", "Ask", "Falls", "Glass", "Dash", "Gash", "Salad", "Flash", "Hag", "Jag", "Asks"],
+                vocabulary: ["Sad", "Glad", "Lad", "Ask", "Falls", "Glass", "Dash", "Gash", "Salad", "Flash", "Hag", "Jag", "Asks", "Sall", "Flask", "Dallas", "Hajj", "Alas", "Lass", "Galah"],
                 speed: 0.5,
-                spawnRate: 2500,
-                isWord: true
+                spawnRate: 2500
             },
             {
                 id: 2,
@@ -335,10 +317,9 @@
                 description: "Top row mapping calibrator. Type easy words such as 'Pet', 'Row', and 'Write'.",
                 hp: 16,
                 colors: { primary: "#10b981", trail: "rgba(16, 185, 129, 0.2)" },
-                vocabulary: ["Pet", "Row", "Wet", "Try", "Put", "Out", "Quiet", "Write", "Power", "Route", "Tree", "Wire", "Your", "Type"],
+                vocabulary: ["Pet", "Row", "Wet", "Try", "Put", "Out", "Quiet", "Write", "Power", "Route", "Tree", "Wire", "Your", "Type", "Quite", "Upper", "Tower", "Query", "Wipe", "Pure"],
                 speed: 0.55,
-                spawnRate: 2400,
-                isWord: true
+                spawnRate: 2400
             },
             {
                 id: 3,
@@ -347,10 +328,9 @@
                 description: "Integrate bottom row structures: Z, X, C, V, B, N, M combined with home keys.",
                 hp: 20,
                 colors: { primary: "#06b6d4", trail: "rgba(6, 182, 212, 0.2)" },
-                vocabulary: ["Zebra", "Cow", "Box", "Man", "Van", "Cab", "Zip", "Max", "Mix", "Can", "Ban", "New", "Zone", "Apex"],
+                vocabulary: ["Zebra", "Cow", "Box", "Man", "Van", "Cab", "Zip", "Max", "Mix", "Can", "Ban", "New", "Zone", "Apex", "Combat", "Matrix", "Cosmic", "Comet", "Beacon", "Vector"],
                 speed: 0.6,
-                spawnRate: 2300,
-                isWord: true
+                spawnRate: 2300
             },
             {
                 id: 4,
@@ -359,10 +339,9 @@
                 description: "Mixed short vocabulary words. Focus on standard layout finger shifts.",
                 hp: 25,
                 colors: { primary: "#3b82f6", trail: "rgba(59, 130, 246, 0.2)" },
-                vocabulary: ["Cat", "Dog", "Sun", "Sky", "Ice", "Red", "Fly", "Big", "Run", "Hot", "Map", "Key", "Gem", "Sea", "Air", "Boy"],
+                vocabulary: ["Cat", "Dog", "Sun", "Sky", "Ice", "Red", "Fly", "Big", "Run", "Hot", "Map", "Key", "Gem", "Sea", "Air", "Boy", "Fox", "Owl", "Bat", "Rat", "Net", "Pen", "Cap"],
                 speed: 0.65,
-                spawnRate: 2100,
-                isWord: true
+                spawnRate: 2100
             },
             {
                 id: 5,
@@ -371,12 +350,10 @@
                 description: "Basic capitalized shifts. Dynamic short words featuring initial capitals.",
                 hp: 30,
                 colors: { primary: "#6366f1", trail: "rgba(99, 102, 241, 0.2)" },
-                vocabulary: ["Ask", "Get", "Put", "Run", "Zip", "Vow", "Joy", "Fox", "Wet", "Off", "Yes", "Now", "Try", "Use", "Win"],
+                vocabulary: ["Ask", "Get", "Put", "Run", "Zip", "Vow", "Joy", "Fox", "Wet", "Off", "Yes", "Now", "Try", "Use", "Win", "Oak", "Egg", "Art", "Ice", "Owl", "Map", "Key", "Gem"],
                 speed: 0.7,
-                spawnRate: 2000,
-                isWord: true
+                spawnRate: 2000
             },
-            // --- MEDIUM TIERS (6-10): Fast galactic terms, system configurations, and capitalized codes ---
             {
                 id: 6,
                 name: "Cargo Hauler 'Behemoth'",
@@ -384,10 +361,9 @@
                 description: "Medium-speed space terminology. Quick reaction mixed-case words.",
                 hp: 40,
                 colors: { primary: "#fbbf24", trail: "rgba(251, 191, 36, 0.2)" },
-                vocabulary: ["Sun", "Com", "Ray", "Zip", "War", "Fly", "Sub", "Jet", "Pod", "Ion", "Map", "Orb", "Sky", "Run", "Key", "Gem", "Gas"],
+                vocabulary: ["Cargo", "Hauler", "Metal", "Steel", "Alloy", "Iron", "Load", "Freight", "Engine", "Reactor", "Fusion", "Fission", "Plasma", "Fuel", "Cells", "Tank", "Valve", "Conduit"],
                 speed: 0.8,
-                spawnRate: 2200,
-                isWord: true
+                spawnRate: 2200
             },
             {
                 id: 7,
@@ -396,10 +372,9 @@
                 description: "4-Letter orbital operations language with selective capitalizations.",
                 hp: 50,
                 colors: { primary: "#f59e0b", trail: "rgba(245, 158, 11, 0.2)" },
-                vocabulary: ["Void", "Warp", "Star", "Dust", "Nova", "Ship", "Beam", "Core", "Zone", "Mars", "Moon", "Glow", "Dark", "Fire", "Fuel", "Helm", "NEO", "UFO"],
+                vocabulary: ["Void", "Warp", "Star", "Dust", "Nova", "Ship", "Beam", "Core", "Zone", "Mars", "Moon", "Glow", "Dark", "Fire", "Fuel", "Helm", "Apex", "Orbit", "Rift", "Gate"],
                 speed: 0.9,
-                spawnRate: 2100,
-                isWord: true
+                spawnRate: 2100
             },
             {
                 id: 8,
@@ -408,10 +383,9 @@
                 description: "5-Letter aerospace terminology. Complex capitalization shifts.",
                 hp: 60,
                 colors: { primary: "#ea580c", trail: "rgba(234, 88, 12, 0.2)" },
-                vocabulary: ["Solar", "Orbit", "Comet", "Laser", "Pulse", "Space", "Probe", "Alien", "Shield", "Rocket", "Giant", "Flare", "Radar", "Earth", "APEX", "TITAN"],
+                vocabulary: ["Solar", "Orbit", "Comet", "Laser", "Pulse", "Space", "Probe", "Alien", "Shield", "Rocket", "Giant", "Flare", "Radar", "Earth", "Titan", "Orion", "Astro", "Pilot", "Comms"],
                 speed: 1.0,
-                spawnRate: 2000,
-                isWord: true
+                spawnRate: 2000
             },
             {
                 id: 9,
@@ -420,10 +394,9 @@
                 description: "Deep space structures and celestial mechanics vocabulary.",
                 hp: 70,
                 colors: { primary: "#d97706", trail: "rgba(217, 119, 6, 0.2)" },
-                vocabulary: ["Nebula", "Galaxy", "Quasar", "Pulsar", "Meteor", "Planet", "Vacuum", "Cosmos", "Thruster", "Gravity", "Shuttle", "Station", "NASA", "SpaceX"],
+                vocabulary: ["Nebula", "Galaxy", "Quasar", "Pulsar", "Meteor", "Planet", "Vacuum", "Cosmos", "Thruster", "Gravity", "Shuttle", "Station", "Aurora", "Eclipse", "Zenith", "Horizon"],
                 speed: 1.1,
-                spawnRate: 1900,
-                isWord: true
+                spawnRate: 1900
             },
             {
                 id: 10,
@@ -432,12 +405,10 @@
                 description: "Full security system overrides. Rapid-fire capitalized defense keys.",
                 hp: 85,
                 colors: { primary: "#e11d48", trail: "rgba(225, 29, 72, 0.2)" },
-                vocabulary: ["Launch", "Shield", "Thruster", "Engine", "System", "Vector", "Target", "Laser", "Hyper", "Sector", "Orbit", "Debris", "ENGAGE", "REBOOT"],
+                vocabulary: ["Launch", "Shield", "Thruster", "Engine", "System", "Vector", "Target", "Laser", "Hyper", "Sector", "Orbit", "Debris", "Engage", "Reboot", "Deploy", "Defend", "Secure"],
                 speed: 1.2,
-                spawnRate: 1700,
-                isWord: true
+                spawnRate: 1700
             },
-            // --- HARD TIERS (11-15): Complex code commands, orbital sentences, and calculation modules ---
             {
                 id: 11,
                 name: "Battleship 'Dreadnought'",
@@ -445,10 +416,9 @@
                 description: "Long complex spatial terminology containing alternating key positions.",
                 hp: 100,
                 colors: { primary: "#ef4444", trail: "rgba(239, 68, 68, 0.2)" },
-                vocabulary: ["Asteroid", "BlackHole", "Astronaut", "Telemetry", "Propulsion", "Satellite", "Atmosphere", "StarLight", "SuperNova", "ExoPlanet"],
+                vocabulary: ["Asteroid", "BlackHole", "Astronaut", "Telemetry", "Propulsion", "Satellite", "Atmosphere", "StarLight", "SuperNova", "ExoPlanet", "Destroyer", "Commander", "Navigator"],
                 speed: 1.15,
-                spawnRate: 2200,
-                isWord: true
+                spawnRate: 2200
             },
             {
                 id: 12,
@@ -457,10 +427,9 @@
                 description: "Extreme length scientific variables with advanced capital-letter pacing.",
                 hp: 120,
                 colors: { primary: "#f43f5e", trail: "rgba(244, 63, 94, 0.2)" },
-                vocabulary: ["Gravitational", "InterStellar", "AstroPhysics", "Constellation", "ThermoNuclear", "ElectroMagnetic", "NanoTechnology", "ExtraTerrestrial"],
+                vocabulary: ["Gravitational", "InterStellar", "AstroPhysics", "Constellation", "ThermoNuclear", "ElectroMagnetic", "NanoTechnology", "ExtraTerrestrial", "Microgravity", "EventHorizon"],
                 speed: 1.2,
-                spawnRate: 2100,
-                isWord: true
+                spawnRate: 2100
             },
             {
                 id: 13,
@@ -469,10 +438,9 @@
                 description: "Mixed code variables. Features digits and symbols integrated in strings.",
                 hp: 140,
                 colors: { primary: "#ec4899", trail: "rgba(236, 72, 153, 0.2)" },
-                vocabulary: ["SectorNine", "WarpSpeed_9", "ShieldHP_100", "LaserFrequency", "MatrixSystem", "AlphaProbe", "RebootMainframe", "CommsOnline"],
+                vocabulary: ["SectorNine", "WarpSpeed_9", "ShieldHP_100", "LaserFrequency", "MatrixSystem", "AlphaProbe", "RebootMainframe", "CommsOnline", "CoreTemp_270", "FuelLevel_85"],
                 speed: 1.3,
-                spawnRate: 2000,
-                isWord: true
+                spawnRate: 2000
             },
             {
                 id: 14,
@@ -481,10 +449,9 @@
                 description: "Rapidly dropping system alert patterns testing structural endurance.",
                 hp: 160,
                 colors: { primary: "#d946ef", trail: "rgba(217, 70, 239, 0.2)" },
-                vocabulary: ["Override", "ALERT", "SystemError", "CriticalSys", "Vector2D", "PulseWave", "ShieldX", "TargetLock", "FireNow", "DestroyAll"],
+                vocabulary: ["Override", "ALERT", "SystemError", "CriticalSys", "Vector2D", "PulseWave", "ShieldX", "TargetLock", "FireNow", "DestroyAll", "ERROR_404", "CORE_MELTDOWN", "OXYGEN_LOW"],
                 speed: 1.45,
-                spawnRate: 1550,
-                isWord: true
+                spawnRate: 1550
             },
             {
                 id: 15,
@@ -499,20 +466,164 @@
                     "System Mainframe is fully compromised.",
                     "Deploy Cosmic Energy defense barriers.",
                     "Entering deep Warp Space coordinates.",
-                    "Maximum typing Velocity accomplished."
+                    "Maximum typing Velocity accomplished.",
+                    "Prepare for orbital insertion sequence."
                 ],
                 speed: 1.4,
-                spawnRate: 3600,
-                isWord: true
+                spawnRate: 3600
             }
         ];
+
+        // Intricate inline vectors for space bosses so they render as gorgeous custom illustrations instead of simple wireframe circles.
+        const svgEasyBoss = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+            <!-- Outer shield rings -->
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#4ade80" stroke-width="2" stroke-dasharray="6 4" opacity="0.6"/>
+            <!-- Rotating mechanical housing -->
+            <polygon points="50,12 83,31 83,69 50,88 17,69 17,31" fill="#140722" stroke="#10b981" stroke-width="4"/>
+            <!-- Auxiliary thruster pods -->
+            <path d="M17,31 L8,25 L12,15 Z" fill="#1e293b" stroke="#4ade80" stroke-width="2"/>
+            <path d="M83,31 L92,25 L88,15 Z" fill="#1e293b" stroke="#4ade80" stroke-width="2"/>
+            <path d="M50,88 L50,96 L45,92 Z" fill="#1e293b" stroke="#4ade80" stroke-width="2"/>
+            <!-- Central power core -->
+            <circle cx="50" cy="50" r="18" fill="#061e16" stroke="#4ade80" stroke-width="3"/>
+            <circle cx="50" cy="50" r="8" fill="#39ff14"/>
+        </svg>`;
+
+        const svgMediumBoss = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" width="120" height="100">
+            <!-- Twin stabilizer panels -->
+            <path d="M15,40 L35,20 L55,40 L45,80 L25,70 Z" fill="#291305" stroke="#f59e0b" stroke-width="3"/>
+            <path d="M105,40 L85,20 L65,40 L75,80 L95,70 Z" fill="#291305" stroke="#f59e0b" stroke-width="3"/>
+            <!-- Main Chassis structure -->
+            <polygon points="60,10 82,50 72,85 48,85 38,50" fill="#1a0c04" stroke="#ea580c" stroke-width="4"/>
+            <!-- Laser Rail Cannons -->
+            <rect x="33" y="32" width="6" height="22" rx="2" fill="#2c1a04" stroke="#f59e0b" stroke-width="2"/>
+            <rect x="81" y="32" width="6" height="22" rx="2" fill="#2c1a04" stroke="#f59e0b" stroke-width="2"/>
+            <!-- Heat Exhaust Vents -->
+            <line x1="53" y1="75" x2="67" y2="75" stroke="#ff5500" stroke-width="3"/>
+            <line x1="55" y1="80" x2="65" y2="80" stroke="#ff5500" stroke-width="2"/>
+            <!-- Main targeting sensor -->
+            <ellipse cx="60" cy="42" rx="14" ry="7" fill="#200404" stroke="#ff4500" stroke-width="2"/>
+            <circle cx="60" cy="42" r="4" fill="#ff2200"/>
+        </svg>`;
+
+        const svgHardBoss = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 120" width="150" height="120">
+            <!-- Pulsing hyper-energy shields -->
+            <circle cx="75" cy="55" r="54" fill="none" stroke="#d946ef" stroke-width="1.5" stroke-dasharray="12 8" opacity="0.4"/>
+            <circle cx="75" cy="55" r="44" fill="none" stroke="#a855f7" stroke-width="1" stroke-dasharray="4 4" opacity="0.7"/>
+            <!-- Heavy front-mounted biomechanical pincers -->
+            <path d="M18,25 C12,55 32,85 52,80 C47,65 37,55 37,40 Z" fill="#1f092b" stroke="#ec4899" stroke-width="3" />
+            <path d="M132,25 C138,55 118,85 98,80 C103,65 113,55 113,40 Z" fill="#1f092b" stroke="#ec4899" stroke-width="3" />
+            <!-- Auxiliary warp engine ports -->
+            <polygon points="52,80 42,110 62,110" fill="#4a154b" stroke="#d946ef" stroke-width="2"/>
+            <polygon points="98,80 88,110 108,110" fill="#4a154b" stroke="#d946ef" stroke-width="2"/>
+            <!-- Central fortress command bridge -->
+            <polygon points="75,15 112,55 92,95 58,95 38,55" fill="#170324" stroke="#a855f7" stroke-width="4"/>
+            <!-- Quantum singularity reactor eye -->
+            <circle cx="75" cy="55" r="22" fill="#0d0114" stroke="#ec4899" stroke-width="3"/>
+            <polygon points="75,42 86,63 64,63" fill="#ff007f"/>
+            <!-- Cybernetic power pathways -->
+            <line x1="52" y1="55" x2="28" y2="55" stroke="#ec4899" stroke-width="2" stroke-dasharray="2 2"/>
+            <line x1="98" y1="55" x2="122" y2="55" stroke="#ec4899" stroke-width="2" stroke-dasharray="2 2"/>
+        </svg>`;
+
+        // Preload Image elements using modern clean vector URI encoding
+        const bossAssets = {
+            easy: new Image(),
+            medium: new Image(),
+            hard: new Image()
+        };
+
+        bossAssets.easy.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgEasyBoss);
+        bossAssets.medium.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMediumBoss);
+        bossAssets.hard.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgHardBoss);
 
         let audioMuted = false;
         let audioInitialized = false;
         let synth, noiseSynth, metalSynth;
         let lastAudioTime = 0;
 
-        // Collision-free scheduler timeline to avoid browser synth congestion
+        let unlockedLevel = parseInt(localStorage.getItem("cosmic_typer_unlocked") || "1");
+        let highestWpm = parseInt(localStorage.getItem("cosmic_typer_high_wpm") || "0");
+        document.getElementById("global-high-wpm").textContent = highestWpm;
+
+        let activeGameState = "menu"; // 'menu', 'playing', 'finished'
+        let activeLevel = null;
+        let gameScore = 0;
+        let typedCorrectCount = 0;
+        let typedTotalCount = 0;
+        let playerShield = 100;
+        let bossMaxHp = 100;
+        let bossHp = 100;
+        let levelStartTime = 0;
+        let lastSpawnTime = 0;
+
+        let levelQueues = {}; // To manage unique, non-repeating word lists per level
+
+        // Entities arrays
+        let fallingItems = [];
+        let playerLasers = [];
+        let stars = [];
+        let particles = [];
+        let targetedItem = null;
+
+        // Visual Canvas Elements
+        const canvas = document.getElementById("game-canvas");
+        const ctx = canvas.getContext("2d");
+        let playerShipX = 150;
+        const playerShipYOffset = 45;
+
+        // Shuffle arrays smoothly
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Get non-repeating word
+        function getNextVocabularyWord(lvl) {
+            if (!levelQueues[lvl.id] || levelQueues[lvl.id].length === 0) {
+                levelQueues[lvl.id] = shuffleArray(lvl.vocabulary);
+            }
+            return levelQueues[lvl.id].pop();
+        }
+
+        // Bulletproof resizing helper ensures canvas matches CSS layout exactly
+        function resizeCanvasToDisplaySize() {
+            const width = canvas.clientWidth;
+            const height = canvas.clientHeight;
+            if (canvas.width !== width || canvas.height !== height) {
+                canvas.width = width;
+                canvas.height = height;
+                playerShipX = canvas.width / 2;
+                return true;
+            }
+            return false;
+        }
+
+        // Generate coordinates for ambient background starfield
+        function initStars() {
+            stars = [];
+            const numStars = 100;
+            const refWidth = canvas.width || window.innerWidth;
+            const refHeight = canvas.height || window.innerHeight;
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: Math.random() * refWidth,
+                    y: Math.random() * refHeight,
+                    size: Math.random() * 2 + 0.5,
+                    speed: Math.random() * 0.5 + 0.1,
+                    brightness: Math.random()
+                });
+            }
+        }
+
+        // Setup sound effect scheduler
         function getSafeTime() {
             try {
                 if (typeof Tone === 'undefined') return 0;
@@ -530,12 +641,8 @@
 
         function initAudio() {
             if (audioInitialized) return;
-            if (typeof Tone === 'undefined') {
-                console.warn("Tone.js failed to load. Sound is unavailable, but gameplay continues seamlessly.");
-                return;
-            }
+            if (typeof Tone === 'undefined') return;
             try {
-                // Initialize high-pass filter synth for lasers
                 synth = new Tone.MonoSynth({
                     oscillator: { type: "sawtooth" },
                     envelope: { attack: 0.005, decay: 0.1, sustain: 0.1, release: 0.1 },
@@ -544,14 +651,12 @@
                 }).toDestination();
                 synth.volume.value = -12;
 
-                // Noise-based explosion synthesizer
                 noiseSynth = new Tone.NoiseSynth({
                     noise: { type: "pink" },
                     envelope: { attack: 0.005, decay: 0.4, sustain: 0 }
                 }).toDestination();
                 noiseSynth.volume.value = -15;
 
-                // Metallic ping synth representing armor shield hits
                 metalSynth = new Tone.MetalSynth({
                     frequency: 200,
                     envelope: { attack: 0.001, decay: 0.2, release: 0.2 },
@@ -562,9 +667,8 @@
                 metalSynth.volume.value = -18;
 
                 audioInitialized = true;
-                console.log("Audio synthesizers successfully configured!");
             } catch (e) {
-                console.warn("Tone.js failed to initialize:", e);
+                console.warn("Audio library failed to initialize:", e);
             }
         }
 
@@ -592,25 +696,17 @@
                     lastAudioTime = playTime + 0.5;
                 }
             } catch (err) {
-                console.error("Failed to execute sound effect:", err);
+                console.error("Audio trigger failed:", err);
             }
         }
 
-        // Setup audio toggle button behavior
         const audioBtn = document.getElementById("audio-toggle");
         const audioIcon = document.getElementById("audio-icon");
         audioBtn.addEventListener("click", () => {
-            if (typeof Tone === 'undefined') {
-                console.warn("Tone.js is not loaded. Sound cannot be toggled.");
-                return;
-            }
+            if (typeof Tone === 'undefined') return;
             if (!audioInitialized) {
                 initAudio();
-                try {
-                    Tone.start();
-                } catch (e) {
-                    console.error("Failed to start Tone context:", e);
-                }
+                try { Tone.start(); } catch (e) {}
             }
             audioMuted = !audioMuted;
             if (audioMuted) {
@@ -622,60 +718,608 @@
             }
         });
 
-        let unlockedLevel = parseInt(localStorage.getItem("cosmic_typer_unlocked") || "1");
-        let highestWpm = parseInt(localStorage.getItem("cosmic_typer_high_wpm") || "0");
-        document.getElementById("global-high-wpm").textContent = highestWpm;
+        function launchLevel(lvl) {
+            activeLevel = lvl;
+            activeGameState = "playing";
 
-        let activeGameState = "menu"; // 'menu', 'playing', 'paused', 'finished'
-        let activeLevel = null;
-        let gameScore = 0;
-        let typedCorrectCount = 0;
-        let typedTotalCount = 0;
-        let playerShield = 100;
-        let bossMaxHp = 100;
-        let bossHp = 100;
-        let levelStartTime = 0;
-        let lastSpawnTime = 0;
+            // Populate fresh zero-repetition list on level load
+            levelQueues[lvl.id] = shuffleArray(lvl.vocabulary);
 
-        // Space simulation entity storage lists
-        let fallingItems = [];
-        let playerLasers = [];
-        let stars = [];
-        let particles = [];
-        let targetedItem = null;
+            document.getElementById("main-menu").classList.add("hidden");
+            document.getElementById("game-panel").classList.remove("hidden");
 
-        // Visual Canvas Setup
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
+            // Reset scores & vectors
+            gameScore = 0;
+            typedCorrectCount = 0;
+            typedTotalCount = 0;
+            playerShield = 100;
+            bossMaxHp = lvl.hp;
+            bossHp = lvl.hp;
+            levelStartTime = Date.now();
+            lastSpawnTime = 0;
 
-        // Player Ship positioning rules
-        let playerShipX = canvas.width / 2;
-        const playerShipYOffset = 45; // clearance from visual canvas baseline
+            fallingItems = [];
+            playerLasers = [];
+            particles = [];
+            targetedItem = null;
 
-        function resizeCanvas() {
-            const rect = canvas.getBoundingClientRect();
-            canvas.width = rect.width;
-            canvas.height = rect.height;
-            playerShipX = canvas.width / 2;
+            document.querySelectorAll("kbd").forEach(el => el.classList.remove("key-active"));
+            document.getElementById("hud-level-title").textContent = `LEVEL ${lvl.id}: ${lvl.name.toUpperCase()}`;
+            document.getElementById("hud-level-desc").textContent = `MODE: ${lvl.difficulty.toUpperCase()} / SPEED x${lvl.speed}`;
+            document.getElementById("boss-name").textContent = `BOSS: ${lvl.name}`;
+            document.getElementById("active-target-hint").classList.add("hidden");
+
+            updateHUD();
+            playSound("laser");
         }
-        window.addEventListener("resize", resizeCanvas);
 
-        // Generate particle coordinates for starfield background depth
-        function initStars() {
-            stars = [];
-            const numStars = 100;
-            for (let i = 0; i < numStars; i++) {
-                stars.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    size: Math.random() * 2 + 0.5,
-                    speed: Math.random() * 0.5 + 0.1,
-                    brightness: Math.random()
+        // Fast launch trigger
+        document.getElementById("quick-start-btn").addEventListener("click", () => {
+            if (typeof Tone !== 'undefined') initAudio();
+            const currentLevelData = LEVELS_DB.find(l => l.id === Math.min(unlockedLevel, 15)) || LEVELS_DB[0];
+            launchLevel(currentLevelData);
+        });
+
+        document.getElementById("btn-back-to-menu").addEventListener("click", exitToMenu);
+
+        function exitToMenu() {
+            activeGameState = "menu";
+            document.getElementById("game-panel").classList.add("hidden");
+            document.getElementById("main-menu").classList.remove("hidden");
+            renderLevelsGrid();
+        }
+
+        function updateHUD() {
+            document.getElementById("stat-score").textContent = String(gameScore).padStart(4, "0");
+            const mins = (Date.now() - levelStartTime) / 60000;
+            const wpm = mins > 0 ? Math.round((typedCorrectCount / 5) / mins) : 0;
+            document.getElementById("stat-wpm").textContent = wpm;
+
+            const acc = typedTotalCount > 0 ? Math.round((typedCorrectCount / typedTotalCount) * 100) : 100;
+            document.getElementById("stat-accuracy").textContent = `${acc}%`;
+
+            document.getElementById("player-shield-bar").style.width = `${playerShield}%`;
+            document.getElementById("boss-hp-text").textContent = `${bossHp} / ${bossMaxHp} HP`;
+            document.getElementById("boss-hp-bar").style.width = `${(bossHp / bossMaxHp) * 100}%`;
+        }
+
+        function generateCosmicItem() {
+            if (!activeLevel) return;
+            const chosenString = getNextVocabularyWord(activeLevel);
+            const margin = 100;
+            const targetX = margin + Math.random() * (canvas.width - margin * 2);
+
+            fallingItems.push({
+                id: Math.random().toString(36).substr(2, 9),
+                text: chosenString,
+                typedIndex: 0,
+                x: targetX,
+                y: 50,
+                speed: activeLevel.speed + (Math.random() * 0.15 - 0.05),
+                color: activeLevel.colors.primary,
+                pulse: 0
+            });
+        }
+
+        function updatePhysics() {
+            const now = Date.now();
+            if (now - lastSpawnTime > activeLevel.spawnRate) {
+                generateCosmicItem();
+                lastSpawnTime = now;
+            }
+
+            stars.forEach(star => {
+                star.y += star.speed;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+            });
+
+            // Update laser beams
+            for (let i = playerLasers.length - 1; i >= 0; i--) {
+                const l = playerLasers[i];
+                if (l.target) {
+                    const dx = l.target.x - l.x;
+                    const dy = l.target.y - l.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 15) {
+                        createExplosion(l.target.x, l.target.y, l.target.color, 12);
+                        playerLasers.splice(i, 1);
+                        continue;
+                    }
+                    l.x += (dx / dist) * 20;
+                    l.y += (dy / dist) * 20;
+                } else {
+                    l.y -= 15;
+                    if (l.y < 0) playerLasers.splice(i, 1);
+                }
+            }
+
+            // Update debris coordinate levels
+            for (let i = fallingItems.length - 1; i >= 0; i--) {
+                const item = fallingItems[i];
+                item.y += item.speed;
+                item.pulse += 0.05;
+
+                // Sector perimeter breach
+                if (item.y > canvas.height - playerShipYOffset - 15) {
+                    playerShield = Math.max(0, playerShield - 15);
+                    createExplosion(item.x, item.y, "#ef4444", 25);
+                    playSound("error");
+
+                    if (targetedItem === item) {
+                        targetedItem = null;
+                        document.getElementById("active-target-hint").classList.add("hidden");
+                    }
+                    fallingItems.splice(i, 1);
+                    updateHUD();
+
+                    if (playerShield <= 0) {
+                        triggerGameOver();
+                    }
+                }
+            }
+
+            // Decaying physics explosion particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+        }
+
+        function createExplosion(x, y, color, count = 20) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color: color,
+                    alpha: 1,
+                    decay: Math.random() * 0.03 + 0.01,
+                    size: Math.random() * 3 + 1
                 });
             }
         }
 
-        // Render standard modules inside selection screen
+        function renderGame() {
+            // Apply buffer auto-scaling before drawing frame
+            resizeCanvasToDisplaySize();
+
+            ctx.fillStyle = "#05021a";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const gradient = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 50, canvas.width/2, canvas.height/2, canvas.width);
+            gradient.addColorStop(0, "rgba(23, 10, 52, 0.4)");
+            gradient.addColorStop(1, "rgba(3, 0, 30, 0.95)");
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(star => {
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.brightness + Math.sin(Date.now() * 0.005) * 0.15})`;
+                ctx.fillRect(star.x, star.y, star.size, star.size);
+            });
+
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            playerLasers.forEach(laser => {
+                ctx.strokeStyle = "#00ffff";
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(laser.x, laser.y);
+                if (laser.target) {
+                    const dx = laser.target.x - laser.x;
+                    const dy = laser.target.y - laser.y;
+                    const d = Math.sqrt(dx * dx + dy * dy);
+                    ctx.lineTo(laser.x - (dx / d) * 15, laser.y - (dy / d) * 15);
+                } else {
+                    ctx.lineTo(laser.x, laser.y + 15);
+                }
+                ctx.stroke();
+            });
+
+            drawPlayerShip();
+            drawActiveBoss();
+            drawFallingDebris();
+        }
+
+        function drawPlayerShip() {
+            const shipWidth = 50;
+            const shipHeight = 40;
+            const shipX = playerShipX;
+            const shipY = canvas.height - playerShipYOffset;
+
+            // Thruster fire
+            const thrusterHeight = 15 + Math.sin(Date.now() * 0.1) * 6;
+            ctx.fillStyle = "rgba(255, 0, 127, 0.8)";
+            ctx.beginPath();
+            ctx.moveTo(shipX - 10, shipY + 5);
+            ctx.lineTo(shipX + 10, shipY + 5);
+            ctx.lineTo(shipX, shipY + 5 + thrusterHeight);
+            ctx.closePath();
+            ctx.fill();
+
+            // Ship Body
+            ctx.strokeStyle = "#d946ef";
+            ctx.lineWidth = 2.5;
+            ctx.fillStyle = "#1e0b36";
+            ctx.beginPath();
+            ctx.moveTo(shipX, shipY - shipHeight); 
+            ctx.lineTo(shipX + shipWidth/2, shipY);
+            ctx.lineTo(shipX + shipWidth/3, shipY + 5);
+            ctx.lineTo(shipX - shipWidth/3, shipY + 5);
+            ctx.lineTo(shipX - shipWidth/2, shipY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        // Draw glowing vector fallback if the browser is slow or rejects custom SVG loads
+        function drawFallbackBoss(x, y, color) {
+            ctx.fillStyle = "#12022b";
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4;
+            ctx.save();
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = color;
+            ctx.beginPath();
+            // Beautiful custom geometry
+            ctx.arc(x, y, 32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Inner eye
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(x, y, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawActiveBoss() {
+            if (!activeLevel) return;
+            const bossX = canvas.width / 2;
+            const bossY = 110;
+
+            const swayX = Math.sin(Date.now() * 0.001) * 20;
+            const swayY = Math.cos(Date.now() * 0.002) * 10;
+            const finalX = bossX + swayX;
+            const finalY = bossY + swayY;
+
+            // Determine appropriate custom SVG image based on difficulty
+            let currentBossImg = bossAssets.easy;
+            let bossW = 100;
+            let bossH = 100;
+
+            if (activeLevel.difficulty === "medium") {
+                currentBossImg = bossAssets.medium;
+                bossW = 120;
+                bossH = 100;
+            } else if (activeLevel.difficulty === "hard") {
+                currentBossImg = bossAssets.hard;
+                bossW = 150;
+                bossH = 120;
+            }
+
+            // Defensively evaluate state loading to prevent canvas blackouts or errors
+            if (currentBossImg && currentBossImg.complete && currentBossImg.naturalWidth !== 0) {
+                try {
+                    ctx.save();
+                    ctx.shadowBlur = 20 + Math.sin(Date.now() * 0.008) * 10;
+                    ctx.shadowColor = activeLevel.colors.primary;
+                    ctx.drawImage(currentBossImg, finalX - bossW / 2, finalY - bossH / 2, bossW, bossH);
+                    ctx.restore();
+                } catch (e) {
+                    drawFallbackBoss(finalX, finalY, activeLevel.colors.primary);
+                }
+            } else {
+                drawFallbackBoss(finalX, finalY, activeLevel.colors.primary);
+            }
+        }
+
+        function drawFallingDebris() {
+            ctx.save();
+            fallingItems.forEach(item => {
+                // Render custom target indicator ring
+                if (item === targetedItem) {
+                    ctx.strokeStyle = "rgba(0, 255, 255, 0.5)";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(item.x, item.y - 10, 60 + Math.sin(Date.now() * 0.01) * 5, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Bubble container backing
+                ctx.fillStyle = "rgba(19, 9, 43, 0.9)";
+                ctx.strokeStyle = item.color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                const radius = Math.max(item.text.length * 8 + 22, 35);
+                ctx.arc(item.x, item.y - 10, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // High-visibility clear Arial typeface for optimal character tracking
+                ctx.font = "bold 22px 'Arial', sans-serif";
+                ctx.textAlign = "center";
+                
+                const text = item.text;
+                const typedIndex = item.typedIndex;
+                const totalWidth = ctx.measureText(text).width;
+                let startX = item.x - totalWidth / 2;
+
+                for (let idx = 0; idx < text.length; idx++) {
+                    const char = text[idx];
+                    const charWidth = ctx.measureText(char).width;
+
+                    if (idx < typedIndex) {
+                        ctx.fillStyle = "#00ffff"; // Complete correct characters
+                    } else if (idx === typedIndex && item === targetedItem) {
+                        ctx.fillStyle = "#ff007f"; // Next targeted character
+                    } else {
+                        ctx.fillStyle = "#ffffff"; // Future characters
+                    }
+
+                    ctx.fillText(char, startX + charWidth/2, item.y - 2);
+                    startX += charWidth;
+                }
+            });
+            ctx.restore();
+        }
+
+        function renderAttractScreen() {
+            resizeCanvasToDisplaySize();
+            ctx.fillStyle = "#030013";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(star => {
+                star.y += star.speed * 0.5;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.brightness})`;
+                ctx.fillRect(star.x, star.y, star.size, star.size);
+            });
+        }
+
+        // Single controller starts animation ticks dynamically
+        let animationFrameRequested = false;
+        function animate() {
+            if (activeGameState === "playing") {
+                updatePhysics();
+                renderGame();
+            } else {
+                renderAttractScreen();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // Initialize elements once display boundaries are resolved
+        window.addEventListener("load", () => {
+            resizeCanvasToDisplaySize();
+            initStars();
+            renderLevelsGrid();
+            // Start the ONLY animation loop after document loads
+            animate();
+        });
+
+        // Capture keystrokes
+        window.addEventListener("keydown", (e) => {
+            if (activeGameState !== "playing") return;
+            if (e.key === "Escape") {
+                exitToMenu();
+                return;
+            }
+            if (e.key.length > 1 && e.key !== "Space" && e.key !== " ") return;
+
+            const pressedKey = e.key === " " ? " " : e.key;
+            
+            // Visual feedback overlay
+            let virtualKeyId = `key-${pressedKey.toLowerCase()}`;
+            if (pressedKey === " ") virtualKeyId = "key-space";
+            const kbd = document.getElementById(virtualKeyId);
+            if (kbd) {
+                kbd.classList.add("key-active");
+                setTimeout(() => kbd.classList.remove("key-active"), 120);
+            }
+
+            typedTotalCount++;
+
+            if (targetedItem) {
+                const targetChar = targetedItem.text[targetedItem.typedIndex];
+                if (pressedKey === targetChar) {
+                    registerKeyMatch();
+                } else {
+                    registerKeyFailure();
+                }
+            } else {
+                // Scan words matching key
+                let matchFound = null;
+                let lowestY = -999;
+
+                fallingItems.forEach(item => {
+                    if (item.text[0] === pressedKey && item.y > lowestY) {
+                        matchFound = item;
+                        lowestY = item.y;
+                    }
+                });
+
+                if (matchFound) {
+                    targetedItem = matchFound;
+                    const tip = document.getElementById("active-target-hint");
+                    tip.classList.remove("hidden");
+                    document.getElementById("target-word-display").textContent = targetedItem.text;
+
+                    registerKeyMatch();
+                } else {
+                    registerKeyFailure();
+                }
+            }
+        });
+
+        function registerKeyMatch() {
+            typedCorrectCount++;
+            targetedItem.typedIndex++;
+
+            playerLasers.push({
+                x: playerShipX,
+                y: canvas.height - playerShipYOffset,
+                target: targetedItem
+            });
+
+            playSound("laser");
+
+            if (targetedItem.typedIndex >= targetedItem.text.length) {
+                fireHeavyMissileAtBoss(targetedItem);
+            }
+            updateHUD();
+        }
+
+        function registerKeyFailure() {
+            playSound("error");
+            ctx.fillStyle = "rgba(239, 68, 68, 0.15)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            updateHUD();
+        }
+
+        function fireHeavyMissileAtBoss(item) {
+            gameScore += 50 * item.text.length;
+            createExplosion(item.x, item.y, item.color, 35);
+            playSound("explosion");
+
+            const idx = fallingItems.findIndex(i => i.id === item.id);
+            if (idx !== -1) fallingItems.splice(idx, 1);
+
+            targetedItem = null;
+            document.getElementById("active-target-hint").classList.add("hidden");
+
+            setTimeout(() => {
+                if (activeGameState !== "playing") return;
+                bossHp = Math.max(0, bossHp - 1);
+                createExplosion(canvas.width/2, 110, activeLevel.colors.primary, 20);
+                playSound("hit");
+                updateHUD();
+
+                if (bossHp <= 0) {
+                    triggerLevelClear();
+                }
+            }, 300);
+        }
+
+        function triggerLevelClear() {
+            activeGameState = "finished";
+            playSound("victory");
+
+            if (activeLevel.id === unlockedLevel) {
+                unlockedLevel = Math.min(unlockedLevel + 1, 15);
+                localStorage.setItem("cosmic_typer_unlocked", unlockedLevel);
+            }
+
+            const mins = (Date.now() - levelStartTime) / 60000;
+            const finalWpm = Math.round((typedCorrectCount / 5) / mins);
+            if (finalWpm > highestWpm) {
+                highestWpm = finalWpm;
+                localStorage.setItem("cosmic_typer_high_wpm", highestWpm);
+                document.getElementById("global-high-wpm").textContent = highestWpm;
+            }
+
+            const modal = document.getElementById("stats-modal");
+            const icon = document.getElementById("stats-modal-icon");
+            const title = document.getElementById("stats-modal-title");
+            const subtitle = document.getElementById("stats-modal-subtitle");
+            const actionBtn = document.getElementById("stats-next-action-btn");
+
+            icon.innerHTML = `<i class="fa-solid fa-trophy text-yellow-400 animate-bounce"></i>`;
+            title.textContent = "SECTOR CLEAR";
+            title.className = "text-2xl font-black uppercase tracking-wider text-green-400";
+            subtitle.textContent = "COSMIC BOSS SHIELD COLLAPSED";
+
+            document.getElementById("end-stat-score").textContent = gameScore;
+            document.getElementById("end-stat-wpm").textContent = `${finalWpm} WPM`;
+            const acc = typedTotalCount > 0 ? Math.round((typedCorrectCount / typedTotalCount) * 100) : 100;
+            document.getElementById("end-stat-accuracy").textContent = `${acc}%`;
+
+            if (activeLevel.id < 15) {
+                actionBtn.textContent = "NEXT COMBAT SECTOR";
+                actionBtn.onclick = () => {
+                    modal.classList.add("hidden");
+                    const nextLvl = LEVELS_DB.find(l => l.id === activeLevel.id + 1);
+                    launchLevel(nextLvl);
+                };
+            } else {
+                actionBtn.textContent = "CHAMPION OF THE GALAXY";
+                actionBtn.onclick = () => {
+                    modal.classList.add("hidden");
+                    exitToMenu();
+                };
+            }
+            modal.classList.remove("hidden");
+        }
+
+        function triggerGameOver() {
+            activeGameState = "finished";
+            playSound("defeat");
+
+            const modal = document.getElementById("stats-modal");
+            const icon = document.getElementById("stats-modal-icon");
+            const title = document.getElementById("stats-modal-title");
+            const subtitle = document.getElementById("stats-modal-subtitle");
+            const actionBtn = document.getElementById("stats-next-action-btn");
+
+            icon.innerHTML = `<i class="fa-solid fa-radiation text-rose-500 animate-spin text-5xl"></i>`;
+            title.textContent = "SHIELD DEPLETED";
+            title.className = "text-2xl font-black uppercase tracking-wider text-rose-500";
+            subtitle.textContent = "DEBRIS BREACHED THE SHIELD PERIMETER";
+
+            const mins = (Date.now() - levelStartTime) / 60000;
+            const finalWpm = Math.round((typedCorrectCount / 5) / mins);
+
+            document.getElementById("end-stat-score").textContent = gameScore;
+            document.getElementById("end-stat-wpm").textContent = `${finalWpm} WPM`;
+            const acc = typedTotalCount > 0 ? Math.round((typedCorrectCount / typedTotalCount) * 100) : 100;
+            document.getElementById("end-stat-accuracy").textContent = `${acc}%`;
+
+            actionBtn.textContent = "RELAUNCH SIMULATION";
+            actionBtn.onclick = () => {
+                modal.classList.add("hidden");
+                launchLevel(activeLevel);
+            };
+            modal.classList.remove("hidden");
+        }
+
+        document.getElementById("stats-retry-btn").addEventListener("click", () => {
+            document.getElementById("stats-modal").classList.add("hidden");
+            launchLevel(activeLevel);
+        });
+
+        document.getElementById("stats-menu-btn").addEventListener("click", () => {
+            document.getElementById("stats-modal").classList.add("hidden");
+            exitToMenu();
+        });
+
+        const manualModal = document.getElementById("how-to-play-modal");
+        document.getElementById("how-to-play-btn").addEventListener("click", () => {
+            if (typeof Tone !== 'undefined') initAudio();
+            manualModal.classList.remove("hidden");
+        });
+        document.getElementById("close-modal-btn").addEventListener("click", () => manualModal.classList.add("hidden"));
+        document.getElementById("manual-dismiss-btn").addEventListener("click", () => manualModal.classList.add("hidden"));
+
         function renderLevelsGrid() {
             const container = document.getElementById("levels-grid");
             container.innerHTML = "";
@@ -708,664 +1352,13 @@
 
                 if (!isLocked) {
                     card.addEventListener("click", () => {
-                        if (typeof Tone !== 'undefined') {
-                            initAudio();
-                        }
+                        if (typeof Tone !== 'undefined') initAudio();
                         launchLevel(lvl);
                     });
                 }
                 container.appendChild(card);
             });
         }
-
-        renderLevelsGrid();
-
-        function launchLevel(lvl) {
-            activeLevel = lvl;
-            activeGameState = "playing";
-            
-            document.getElementById("main-menu").classList.add("hidden");
-            document.getElementById("game-panel").classList.remove("hidden");
-
-            // Setup sector coordinates & counters
-            gameScore = 0;
-            typedCorrectCount = 0;
-            typedTotalCount = 0;
-            playerShield = 100;
-            bossMaxHp = lvl.hp;
-            bossHp = lvl.hp;
-            levelStartTime = Date.now();
-            lastSpawnTime = 0;
-
-            fallingItems = [];
-            playerLasers = [];
-            particles = [];
-            targetedItem = null;
-
-            // Clear visual keyboard styles
-            document.querySelectorAll("kbd").forEach(el => el.classList.remove("key-active"));
-
-            // Reconstruct HUD targets
-            document.getElementById("hud-level-title").textContent = `LEVEL ${lvl.id}: ${lvl.name.toUpperCase()}`;
-            document.getElementById("hud-level-desc").textContent = `MODE: ${lvl.difficulty.toUpperCase()} / SPEED x${lvl.speed}`;
-            document.getElementById("boss-name").textContent = `BOSS: ${lvl.name}`;
-            
-            document.getElementById("active-target-hint").classList.add("hidden");
-
-            updateHUD();
-            resizeCanvas();
-            initStars();
-
-            playSound("laser");
-        }
-
-        // Quick launch shortcut selector
-        document.getElementById("quick-start-btn").addEventListener("click", () => {
-            if (typeof Tone !== 'undefined') {
-                initAudio();
-            }
-            const currentLevelData = LEVELS_DB.find(l => l.id === Math.min(unlockedLevel, 15)) || LEVELS_DB[0];
-            launchLevel(currentLevelData);
-        });
-
-        document.getElementById("btn-back-to-menu").addEventListener("click", () => {
-            exitToMenu();
-        });
-
-        function exitToMenu() {
-            activeGameState = "menu";
-            document.getElementById("game-panel").classList.add("hidden");
-            document.getElementById("main-menu").classList.remove("hidden");
-            renderLevelsGrid();
-        }
-
-        function updateHUD() {
-            document.getElementById("stat-score").textContent = String(gameScore).padStart(4, "0");
-            
-            const timeElapsedMins = (Date.now() - levelStartTime) / 60000;
-            const wpm = timeElapsedMins > 0 ? Math.round((typedCorrectCount / 5) / timeElapsedMins) : 0;
-            document.getElementById("stat-wpm").textContent = wpm;
-
-            const acc = typedTotalCount > 0 ? Math.round((typedCorrectCount / typedTotalCount) * 100) : 100;
-            document.getElementById("stat-accuracy").textContent = `${acc}%`;
-
-            document.getElementById("player-shield-bar").style.width = `${playerShield}%`;
-            
-            document.getElementById("boss-hp-text").textContent = `${bossHp} / ${bossMaxHp} HP`;
-            document.getElementById("boss-hp-bar").style.width = `${(bossHp / bossMaxHp) * 100}%`;
-        }
-
-        function generateCosmicItem() {
-            if (!activeLevel) return;
-            
-            const vocab = activeLevel.vocabulary;
-            let chosenString = vocab[Math.floor(Math.random() * vocab.length)];
-
-            const margin = 60;
-            const targetX = margin + Math.random() * (canvas.width - margin * 2);
-
-            fallingItems.push({
-                id: Math.random().toString(36).substr(2, 9),
-                text: chosenString,
-                typedIndex: 0, 
-                x: targetX,
-                y: 80, 
-                speed: activeLevel.speed + (Math.random() * 0.15 - 0.05),
-                color: activeLevel.colors.primary,
-                pulse: 0
-            });
-        }
-
-        function animate() {
-            if (activeGameState === "playing") {
-                updatePhysics();
-                renderGame();
-            } else if (activeGameState === "menu") {
-                renderAttractScreen();
-            }
-            requestAnimationFrame(animate);
-        }
-
-        function updatePhysics() {
-            const now = Date.now();
-
-            if (now - lastSpawnTime > activeLevel.spawnRate) {
-                generateCosmicItem();
-                lastSpawnTime = now;
-            }
-
-            // Move starfield background particles
-            stars.forEach(star => {
-                star.y += star.speed;
-                if (star.y > canvas.height) {
-                    star.y = 0;
-                    star.x = Math.random() * canvas.width;
-                }
-            });
-
-            // Tracking and homing player laser beams
-            for (let i = playerLasers.length - 1; i >= 0; i--) {
-                const laser = playerLasers[i];
-                if (laser.target) {
-                    const dx = laser.target.x - laser.x;
-                    const dy = laser.target.y - laser.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < 15) {
-                        createExplosion(laser.target.x, laser.target.y, laser.target.color, 12);
-                        playerLasers.splice(i, 1);
-                        continue;
-                    }
-                    laser.x += (dx / dist) * 18;
-                    laser.y += (dy / dist) * 18;
-                } else {
-                    laser.y -= 12;
-                    if (laser.y < 0) {
-                        playerLasers.splice(i, 1);
-                    }
-                }
-            }
-
-            // Track debris coordinates and calculate boundaries
-            for (let i = fallingItems.length - 1; i >= 0; i--) {
-                const item = fallingItems[i];
-                item.y += item.speed;
-                item.pulse += 0.05;
-
-                // Threshold perimeter collision check
-                if (item.y > canvas.height - playerShipYOffset - 15) {
-                    playerShield = Math.max(0, playerShield - 15);
-                    createExplosion(item.x, item.y, "#ef4444", 30);
-                    playSound("error");
-
-                    if (targetedItem === item) {
-                        targetedItem = null;
-                        document.getElementById("active-target-hint").classList.add("hidden");
-                    }
-
-                    fallingItems.splice(i, 1);
-                    updateHUD();
-
-                    if (playerShield <= 0) {
-                        triggerGameOver();
-                    }
-                }
-            }
-
-            // Physics particle decay updates
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.alpha -= p.decay;
-                if (p.alpha <= 0) {
-                    particles.splice(i, 1);
-                }
-            }
-        }
-
-        function createExplosion(x, y, color, count = 20) {
-            for (let i = 0; i < count; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const speed = Math.random() * 5 + 2;
-                particles.push({
-                    x: x,
-                    y: y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    color: color,
-                    alpha: 1,
-                    decay: Math.random() * 0.03 + 0.01,
-                    size: Math.random() * 3 + 1
-                });
-            }
-        }
-
-        function renderGame() {
-            ctx.fillStyle = "#05021a";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            const gradient = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 50, canvas.width/2, canvas.height/2, canvas.width);
-            gradient.addColorStop(0, "rgba(23, 10, 52, 0.4)");
-            gradient.addColorStop(1, "rgba(3, 0, 30, 0.95)");
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            stars.forEach(star => {
-                ctx.fillStyle = `rgba(255, 255, 255, ${star.brightness + Math.sin(Date.now() * 0.005) * 0.15})`;
-                ctx.fillRect(star.x, star.y, star.size, star.size);
-            });
-
-            particles.forEach(p => {
-                ctx.save();
-                ctx.globalAlpha = p.alpha;
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            });
-
-            playerLasers.forEach(laser => {
-                ctx.strokeStyle = "#00ffff";
-                ctx.lineWidth = 3.5;
-                ctx.shadowColor = "#00ffff";
-                ctx.shadowBlur = 10;
-                ctx.beginPath();
-                ctx.moveTo(laser.x, laser.y);
-                if (laser.target) {
-                    const dx = laser.target.x - laser.x;
-                    const dy = laser.target.y - laser.y;
-                    const d = Math.sqrt(dx * dx + dy * dy);
-                    ctx.lineTo(laser.x - (dx / d) * 15, laser.y - (dy / d) * 15);
-                } else {
-                    ctx.lineTo(laser.x, laser.y + 15);
-                }
-                ctx.stroke();
-                ctx.shadowBlur = 0;
-            });
-
-            drawPlayerShip();
-            drawActiveBoss();
-            drawFallingDebris();
-        }
-
-        function drawPlayerShip() {
-            const shipWidth = 50;
-            const shipHeight = 40;
-            const shipX = playerShipX;
-            const shipY = canvas.height - playerShipYOffset;
-
-            // Moving thruster light glows
-            const thrusterHeight = 15 + Math.sin(Date.now() * 0.1) * 6;
-            ctx.fillStyle = "rgba(255, 0, 127, 0.8)";
-            ctx.beginPath();
-            ctx.moveTo(shipX - 10, shipY + 5);
-            ctx.lineTo(shipX + 10, shipY + 5);
-            ctx.lineTo(shipX, shipY + 5 + thrusterHeight);
-            ctx.closePath();
-            ctx.fill();
-
-            // Structure drawing
-            ctx.strokeStyle = "#d946ef";
-            ctx.lineWidth = 2.5;
-            ctx.fillStyle = "#1e0b36";
-            ctx.beginPath();
-            ctx.moveTo(shipX, shipY - shipHeight); 
-            ctx.lineTo(shipX + shipWidth/2, shipY);
-            ctx.lineTo(shipX + shipWidth/3, shipY + 5);
-            ctx.lineTo(shipX - shipWidth/3, shipY + 5);
-            ctx.lineTo(shipX - shipWidth/2, shipY);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#00ffff";
-            ctx.beginPath();
-            ctx.moveTo(shipX, shipY - shipHeight + 15);
-            ctx.lineTo(shipX + 8, shipY - 10);
-            ctx.lineTo(shipX - 8, shipY - 10);
-            ctx.closePath();
-            ctx.fill();
-        }
-
-        function drawActiveBoss() {
-            if (!activeLevel) return;
-
-            const bossX = canvas.width / 2;
-            const bossY = 110;
-            const primaryColor = activeLevel.colors.primary;
-
-            const swayX = Math.sin(Date.now() * 0.001) * 15;
-            const swayY = Math.cos(Date.now() * 0.002) * 8;
-            const finalX = bossX + swayX;
-            const finalY = bossY + swayY;
-
-            ctx.strokeStyle = primaryColor;
-            ctx.shadowColor = primaryColor;
-            ctx.shadowBlur = 15 + Math.sin(Date.now() * 0.005) * 8;
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.arc(finalX, finalY, 45, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.shadowBlur = 0; 
-
-            ctx.fillStyle = "#090514";
-            ctx.strokeStyle = primaryColor;
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.arc(finalX, finalY, 30, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            const sizePulse = 12 + Math.sin(Date.now() * 0.01) * 4;
-            ctx.fillStyle = primaryColor;
-            ctx.beginPath();
-            ctx.arc(finalX, finalY, sizePulse, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Boss protective wings
-            ctx.lineWidth = 2;
-            ctx.fillStyle = "#1a052e";
-            ctx.beginPath();
-            ctx.moveTo(finalX - 30, finalY);
-            ctx.lineTo(finalX - 80, finalY - 20);
-            ctx.lineTo(finalX - 60, finalY + 30);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(finalX + 30, finalY);
-            ctx.lineTo(finalX + 80, finalY - 20);
-            ctx.lineTo(finalX + 60, finalY + 30);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-        }
-
-        // Draws the falling debris with clear, large mixed-case typography (Arial)
-        function drawFallingDebris() {
-            ctx.save();
-            fallingItems.forEach(item => {
-                // Focus indicators
-                if (item === targetedItem) {
-                    ctx.strokeStyle = "rgba(0, 255, 255, 0.4)";
-                    ctx.lineWidth = 1.5;
-                    ctx.beginPath();
-                    ctx.arc(item.x, item.y - 10, 50, 0, Math.PI * 2);
-                    ctx.stroke();
-                }
-
-                ctx.fillStyle = "#13092b";
-                ctx.strokeStyle = item.color;
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                const radius = Math.max(item.text.length * 8 + 18, 30);
-                ctx.arc(item.x, item.y - 10, radius, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                // High-visibility clear typeface for clean visual focus
-                ctx.font = "bold 20px 'Arial', 'Helvetica', sans-serif";
-                ctx.textAlign = "center";
-                
-                const text = item.text;
-                const typedIndex = item.typedIndex;
-                const totalWidth = ctx.measureText(text).width;
-                let startX = item.x - totalWidth / 2;
-
-                // Color character tracking highlights (accurate typing feedback)
-                for (let idx = 0; idx < text.length; idx++) {
-                    const char = text[idx];
-                    const charWidth = ctx.measureText(char).width;
-
-                    if (idx < typedIndex) {
-                        ctx.fillStyle = "#00ffff"; // Complete correct characters
-                        ctx.shadowColor = "#00ffff";
-                        ctx.shadowBlur = 5;
-                    } else if (idx === typedIndex && item === targetedItem) {
-                        ctx.fillStyle = "#ff007f"; // Next active key target
-                        ctx.shadowColor = "#ff007f";
-                        ctx.shadowBlur = 10;
-                    } else {
-                        ctx.fillStyle = "#ffffff"; // Remaining characters
-                        ctx.shadowBlur = 0;
-                    }
-
-                    ctx.fillText(char, startX + charWidth/2, item.y - 3);
-                    startX += charWidth;
-                    ctx.shadowBlur = 0;
-                }
-            });
-            ctx.restore();
-        }
-
-        function renderAttractScreen() {
-            ctx.fillStyle = "#030013";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            stars.forEach(star => {
-                star.y += star.speed * 0.5;
-                if (star.y > canvas.height) {
-                    star.y = 0;
-                    star.x = Math.random() * canvas.width;
-                }
-                ctx.fillStyle = `rgba(255, 255, 255, ${star.brightness})`;
-                ctx.fillRect(star.x, star.y, star.size, star.size);
-            });
-        }
-
-        initStars();
-        animate();
-
-        window.addEventListener("keydown", (e) => {
-            if (activeGameState !== "playing") return;
-
-            if (e.key === "Escape") {
-                exitToMenu();
-                return;
-            }
-
-            // Exclude structural key holds
-            if (e.key.length > 1 && e.key !== "Space" && e.key !== " ") return;
-
-            const pressedKey = e.key === " " ? " " : e.key;
-            
-            // Highlight matching keyboard character visually
-            let virtualKeyId = `key-${pressedKey.toLowerCase()}`;
-            if (pressedKey === " ") virtualKeyId = "key-space";
-            const kbdElement = document.getElementById(virtualKeyId);
-            if (kbdElement) {
-                kbdElement.classList.add("key-active");
-                setTimeout(() => kbdElement.classList.remove("key-active"), 120);
-            }
-
-            typedTotalCount++;
-
-            // Evaluate targeted lock
-            if (targetedItem) {
-                const targetChar = targetedItem.text[targetedItem.typedIndex];
-                if (pressedKey === targetChar) {
-                    registerKeyMatch();
-                } else {
-                    registerKeyFailure();
-                }
-            } else {
-                // Determine matching object based on baseline depth
-                let matchFound = null;
-                let lowestY = -999;
-
-                fallingItems.forEach(item => {
-                    if (item.text[0] === pressedKey && item.y > lowestY) {
-                        matchFound = item;
-                        lowestY = item.y;
-                    }
-                });
-
-                if (matchFound) {
-                    targetedItem = matchFound;
-                    
-                    const targetTip = document.getElementById("active-target-hint");
-                    targetTip.classList.remove("hidden");
-                    document.getElementById("target-word-display").textContent = targetedItem.text;
-
-                    registerKeyMatch();
-                } else {
-                    registerKeyFailure();
-                }
-            }
-        });
-
-        function registerKeyMatch() {
-            typedCorrectCount++;
-            targetedItem.typedIndex++;
-
-            playerLasers.push({
-                x: playerShipX,
-                y: canvas.height - playerShipYOffset,
-                target: targetedItem
-            });
-
-            playSound("laser");
-
-            if (targetedItem.typedIndex >= targetedItem.text.length) {
-                fireHeavyMissileAtBoss(targetedItem);
-            }
-
-            updateHUD();
-        }
-
-        function registerKeyFailure() {
-            playSound("error");
-            ctx.fillStyle = "rgba(239, 68, 68, 0.15)";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            updateHUD();
-        }
-
-        function fireHeavyMissileAtBoss(item) {
-            const lengthMultiplier = item.text.length;
-            gameScore += 50 * lengthMultiplier;
-
-            createExplosion(item.x, item.y, item.color, 40);
-            playSound("explosion");
-
-            const idx = fallingItems.findIndex(i => i.id === item.id);
-            if (idx !== -1) fallingItems.splice(idx, 1);
-
-            targetedItem = null;
-            document.getElementById("active-target-hint").classList.add("hidden");
-
-            const bossX = canvas.width / 2;
-            const bossY = 110;
-            
-            setTimeout(() => {
-                if (activeGameState !== "playing") return;
-                
-                bossHp = Math.max(0, bossHp - 1);
-                createExplosion(bossX, bossY, activeLevel.colors.primary, 25);
-                playSound("hit");
-                updateHUD();
-
-                if (bossHp <= 0) {
-                    triggerLevelClear();
-                }
-            }, 300);
-        }
-
-        function triggerLevelClear() {
-            activeGameState = "finished";
-            playSound("victory");
-
-            if (activeLevel.id === unlockedLevel) {
-                unlockedLevel = Math.min(unlockedLevel + 1, 15);
-                localStorage.setItem("cosmic_typer_unlocked", unlockedLevel);
-            }
-
-            const timeElapsedMins = (Date.now() - levelStartTime) / 60000;
-            const finalWpm = Math.round((typedCorrectCount / 5) / timeElapsedMins);
-            if (finalWpm > highestWpm) {
-                highestWpm = finalWpm;
-                localStorage.setItem("cosmic_typer_high_wpm", highestWpm);
-                document.getElementById("global-high-wpm").textContent = highestWpm;
-            }
-
-            const modal = document.getElementById("stats-modal");
-            const modalTitle = document.getElementById("stats-modal-title");
-            const modalSubtitle = document.getElementById("stats-modal-subtitle");
-            const actionBtn = document.getElementById("stats-next-action-btn");
-            const iconContainer = document.getElementById("stats-modal-icon");
-
-            iconContainer.innerHTML = `<i class="fa-solid fa-trophy text-yellow-400 animate-bounce"></i>`;
-            modalTitle.textContent = "SECTOR CLEAR";
-            modalTitle.className = "text-2xl font-black uppercase tracking-wider text-green-400";
-            modalSubtitle.textContent = "COSMIC BOSS SHIELD DECOMPRESSED";
-
-            document.getElementById("end-stat-score").textContent = gameScore;
-            document.getElementById("end-stat-wpm").textContent = `${finalWpm} WPM`;
-            
-            const acc = typedTotalCount > 0 ? Math.round((typedCorrectCount / typedTotalCount) * 100) : 100;
-            document.getElementById("end-stat-accuracy").textContent = `${acc}%`;
-            document.getElementById("end-stat-time").textContent = `${Math.round((Date.now() - levelStartTime) / 1000)}s`;
-
-            if (activeLevel.id < 15) {
-                actionBtn.textContent = "NEXT COMBAT SECTOR";
-                actionBtn.onclick = () => {
-                    modal.classList.add("hidden");
-                    const nextLvl = LEVELS_DB.find(l => l.id === activeLevel.id + 1);
-                    launchLevel(nextLvl);
-                };
-            } else {
-                actionBtn.textContent = "CONGRATULATIONS WARRIOR";
-                actionBtn.onclick = () => {
-                    modal.classList.add("hidden");
-                    exitToMenu();
-                };
-            }
-
-            modal.classList.remove("hidden");
-        }
-
-        function triggerGameOver() {
-            activeGameState = "finished";
-            playSound("defeat");
-
-            const modal = document.getElementById("stats-modal");
-            const modalTitle = document.getElementById("stats-modal-title");
-            const modalSubtitle = document.getElementById("stats-modal-subtitle");
-            const actionBtn = document.getElementById("stats-next-action-btn");
-            const iconContainer = document.getElementById("stats-modal-icon");
-
-            iconContainer.innerHTML = `<i class="fa-solid fa-radiation text-rose-500 animate-spin text-5xl"></i>`;
-            modalTitle.textContent = "SHIELD COLLAPSED";
-            modalTitle.className = "text-2xl font-black uppercase tracking-wider text-rose-500";
-            modalSubtitle.textContent = "FALLING DEBRIS BREACHED THE SECTOR SECURITY";
-
-            const timeElapsedMins = (Date.now() - levelStartTime) / 60000;
-            const finalWpm = Math.round((typedCorrectCount / 5) / timeElapsedMins);
-
-            document.getElementById("end-stat-score").textContent = gameScore;
-            document.getElementById("end-stat-wpm").textContent = `${finalWpm} WPM`;
-            
-            const acc = typedTotalCount > 0 ? Math.round((typedCorrectCount / typedTotalCount) * 100) : 100;
-            document.getElementById("end-stat-accuracy").textContent = `${acc}%`;
-            document.getElementById("end-stat-time").textContent = `${Math.round((Date.now() - levelStartTime) / 1000)}s`;
-
-            actionBtn.textContent = "RELAUNCH SIMULATION";
-            actionBtn.onclick = () => {
-                modal.classList.add("hidden");
-                launchLevel(activeLevel);
-            };
-
-            modal.classList.remove("hidden");
-        }
-
-        // Setup replay and menu buttons inside modal actions
-        document.getElementById("stats-retry-btn").addEventListener("click", () => {
-            document.getElementById("stats-modal").classList.add("hidden");
-            launchLevel(activeLevel);
-        });
-
-        document.getElementById("stats-menu-btn").addEventListener("click", () => {
-            document.getElementById("stats-modal").classList.add("hidden");
-            exitToMenu();
-        });
-
-        const manualModal = document.getElementById("how-to-play-modal");
-        
-        document.getElementById("how-to-play-btn").addEventListener("click", () => {
-            if (typeof Tone !== 'undefined') {
-                initAudio();
-            }
-            manualModal.classList.remove("hidden");
-        });
-
-        document.getElementById("close-modal-btn").addEventListener("click", () => {
-            manualModal.classList.add("hidden");
-        });
-
-        document.getElementById("manual-dismiss-btn").addEventListener("click", () => {
-            manualModal.classList.add("hidden");
-        });
     </script>
 </body>
 </html>
