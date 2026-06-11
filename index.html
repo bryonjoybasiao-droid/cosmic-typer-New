@@ -10,8 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
     <!-- FontAwesome for visual control icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Tone.js for browser-synthesized audio effects -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Tone/14.8.49/Tone.js"></script>
+    <!-- Tone.js for browser-synthesized audio effects (using corrected lowercase path) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     
     <style>
         body {
@@ -515,6 +515,7 @@
         // Collision-free scheduler timeline to avoid browser synth congestion
         function getSafeTime() {
             try {
+                if (typeof Tone === 'undefined') return 0;
                 const now = Tone.now();
                 if (now <= lastAudioTime) {
                     lastAudioTime = lastAudioTime + 0.01;
@@ -529,6 +530,10 @@
 
         function initAudio() {
             if (audioInitialized) return;
+            if (typeof Tone === 'undefined') {
+                console.warn("Tone.js failed to load. Sound is unavailable, but gameplay continues seamlessly.");
+                return;
+            }
             try {
                 // Initialize high-pass filter synth for lasers
                 synth = new Tone.MonoSynth({
@@ -564,7 +569,7 @@
         }
 
         function playSound(type) {
-            if (audioMuted || !audioInitialized) return;
+            if (audioMuted || !audioInitialized || typeof Tone === 'undefined') return;
             try {
                 const playTime = getSafeTime();
                 if (type === "laser") {
@@ -595,9 +600,17 @@
         const audioBtn = document.getElementById("audio-toggle");
         const audioIcon = document.getElementById("audio-icon");
         audioBtn.addEventListener("click", () => {
+            if (typeof Tone === 'undefined') {
+                console.warn("Tone.js is not loaded. Sound cannot be toggled.");
+                return;
+            }
             if (!audioInitialized) {
                 initAudio();
-                Tone.start();
+                try {
+                    Tone.start();
+                } catch (e) {
+                    console.error("Failed to start Tone context:", e);
+                }
             }
             audioMuted = !audioMuted;
             if (audioMuted) {
@@ -695,7 +708,9 @@
 
                 if (!isLocked) {
                     card.addEventListener("click", () => {
-                        initAudio();
+                        if (typeof Tone !== 'undefined') {
+                            initAudio();
+                        }
                         launchLevel(lvl);
                     });
                 }
@@ -746,7 +761,9 @@
 
         // Quick launch shortcut selector
         document.getElementById("quick-start-btn").addEventListener("click", () => {
-            initAudio();
+            if (typeof Tone !== 'undefined') {
+                initAudio();
+            }
             const currentLevelData = LEVELS_DB.find(l => l.id === Math.min(unlockedLevel, 15)) || LEVELS_DB[0];
             launchLevel(currentLevelData);
         });
@@ -1336,7 +1353,9 @@
         const manualModal = document.getElementById("how-to-play-modal");
         
         document.getElementById("how-to-play-btn").addEventListener("click", () => {
-            initAudio();
+            if (typeof Tone !== 'undefined') {
+                initAudio();
+            }
             manualModal.classList.remove("hidden");
         });
 
